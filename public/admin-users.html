@@ -1,0 +1,2891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户数据管理 - BDSM测试系统</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 用户数据管理页面样式 */
+        .admin-users {
+            min-height: 100vh;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .admin-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .admin-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .admin-back-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .admin-back-btn:hover {
+            background: #5a67d8;
+        }
+
+        .admin-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .admin-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .admin-tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .admin-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .admin-tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .admin-tab-content {
+            background: white;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            min-height: 500px;
+        }
+
+        .admin-tab-panel {
+            display: none;
+            padding: 20px;
+        }
+
+        .admin-tab-panel.active {
+            display: block;
+        }
+
+        .admin-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin: 10px 0 15px;
+        }
+
+        .admin-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 20px 0;
+        }
+
+        .admin-mini-btn {
+            padding: 6px 10px;
+            background: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .admin-mini-btn:hover {
+            background: #5a67d8;
+        }
+
+        .admin-question-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .admin-question-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 12px 14px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+        }
+
+        .admin-question-index {
+            min-width: 38px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e0e7ff;
+            color: #4338ca;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .admin-question-text {
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .admin-search-group {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .admin-search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .admin-search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .admin-filter-select {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .admin-export-btn {
+            background: linear-gradient(135deg, #ff8a80 0%, #ff5722 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+
+        .admin-export-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .admin-data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .admin-data-table th,
+        .admin-data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .admin-data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 70px;
+            z-index: 10;
+        }
+
+        .admin-data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .custom-test-row.is-active {
+            background: #eef2ff;
+        }
+
+        .admin-user-id {
+            font-family: monospace;
+            background: #e3f2fd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .admin-test-score {
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        .admin-result-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .admin-result-meta {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .admin-result-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-result-table td {
+            padding: 2px 6px;
+            font-size: 12px;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .admin-result-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admin-result-key {
+            color: #334155;
+        }
+
+        .admin-result-value {
+            color: #0f172a;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .admin-result-text {
+            font-size: 12px;
+            color: #334155;
+            word-break: break-word;
+        }
+
+        .admin-contact-info {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .admin-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .admin-pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .admin-pagination-btn:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .admin-pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .admin-pagination-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .admin-pagination-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .admin-stat-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .admin-stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .admin-stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .admin-loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .admin-loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .admin-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .admin-search-group {
+                min-width: auto;
+            }
+
+            .admin-data-table {
+                font-size: 12px;
+            }
+
+            .admin-data-table th,
+            .admin-data-table td {
+                padding: 8px 10px;
+            }
+
+            .admin-contact-info {
+                max-width: 120px;
+            }
+
+            .admin-stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="adult-warning-banner">🔞 18+ 成人内容警示：本系统包含成人向测试内容，仅限18岁及以上成年人使用。</div>
+    <div class="admin-users">
+        <!-- 头部导航 -->
+        <header class="admin-header">
+            <div class="admin-header-content">
+                <div class="admin-nav">
+                    <a href="admin-dashboard.html" class="admin-back-btn">← 返回仪表板</a>
+                    <h1 class="admin-title">用户数据管理</h1>
+                </div>
+                <div class="admin-user-info">
+                    <span class="admin-user-name" id="adminUserName">管理员</span>
+                    <button class="admin-mini-btn" type="button" data-action="change-password">修改密码</button>
+                    <button class="admin-logout-btn" type="button" data-action="logout">退出登录</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容 -->
+        <main class="admin-main">
+            <!-- 标签页 -->
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="testResults" type="button">测试结果</button>
+                <button class="admin-tab" data-tab="contacts" type="button">联系方式</button>
+                <button class="admin-tab" data-tab="subItemRatings" type="button">子项评分</button>
+                <button class="admin-tab" data-tab="customQa" type="button">自定义问答</button>
+            </div>
+
+            <div class="admin-tab-content">
+                <!-- 测试结果标签页 -->
+                <div class="admin-tab-panel active" id="testResultsPanel">
+                    <div class="admin-toolbar">
+                        <div class="admin-search-group">
+                            <input type="text" class="admin-search-input" id="testResultsSearch" 
+                                   placeholder="搜索用户ID...">
+                            <input type="date" class="admin-filter-select" id="testResultsDateFrom" 
+                                   title="开始日期">
+                            <input type="date" class="admin-filter-select" id="testResultsDateTo" 
+                                   title="结束日期">
+                        </div>
+                        <button class="admin-mini-btn" type="button" data-action="test-result-batch-delete">批量删除</button>
+                        <button class="admin-export-btn" type="button" data-action="export" data-export-type="test-results">导出数据</button>
+                    </div>
+                    
+                    <div class="admin-stats-grid" id="testResultsStats">
+                        <!-- 统计数据将通过JavaScript动态生成 -->
+                    </div>
+
+                    <table class="admin-data-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="testResultSelectAll" data-action="test-result-select-all">
+                                </th>
+                                <th>用户ID</th>
+                                <th>测试时间</th>
+                                <th>测试结果</th>
+                                <th>IP地址</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testResultsTableBody">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="admin-loading">
+                                        <div class="admin-loading-spinner"></div>
+                                        <p>正在加载测试结果...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="admin-pagination" id="testResultsPagination">
+                        <!-- 分页将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 联系方式标签页 -->
+                <div class="admin-tab-panel" id="contactsPanel">
+                    <div class="admin-toolbar">
+                        <div class="admin-search-group">
+                            <input type="text" class="admin-search-input" id="contactsSearch" 
+                                   placeholder="搜索联系方式...">
+                            <input type="date" class="admin-filter-select" id="contactsDateFrom" 
+                                   title="开始日期">
+                            <input type="date" class="admin-filter-select" id="contactsDateTo" 
+                                   title="结束日期">
+                        </div>
+                        <button class="admin-mini-btn" type="button" data-action="contact-batch-delete">批量删除</button>
+                        <button class="admin-export-btn" type="button" data-action="export" data-export-type="contacts">导出数据</button>
+                    </div>
+
+                    <div class="admin-stats-grid" id="contactsStats">
+                        <!-- 统计数据将通过JavaScript动态生成 -->
+                    </div>
+
+                    <table class="admin-data-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="contactSelectAll" data-action="contact-select-all">
+                                </th>
+                                <th>用户ID</th>
+                                <th>联系方式</th>
+                                <th>提交时间</th>
+                                <th>IP地址</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contactsTableBody">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="admin-loading">
+                                        <div class="admin-loading-spinner"></div>
+                                        <p>正在加载联系方式...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="admin-pagination" id="contactsPagination">
+                        <!-- 分页将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 子项评分标签页 -->
+                <div class="admin-tab-panel" id="subItemRatingsPanel">
+                    <div class="admin-toolbar">
+                        <div class="admin-search-group">
+                            <input type="text" class="admin-search-input" id="subItemRatingsSearch" 
+                                   placeholder="搜索用户ID...">
+                            <select class="admin-filter-select" id="categoryFilter">
+                                <option value="">所有类别</option>
+                            </select>
+                        </div>
+                        <button class="admin-mini-btn" type="button" data-action="sub-item-rating-batch-delete">批量删除</button>
+                        <button class="admin-export-btn" type="button" data-action="export" data-export-type="sub-item-ratings">导出数据</button>
+                    </div>
+
+                    <div class="admin-stats-grid" id="subItemRatingsStats">
+                        <!-- 统计数据将通过JavaScript动态生成 -->
+                    </div>
+
+                    <table class="admin-data-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="subItemRatingSelectAll" data-action="sub-item-rating-select-all">
+                                </th>
+                                <th>用户ID</th>
+                                <th>瓶子类别</th>
+                                <th>子项名称</th>
+                                <th>评分</th>
+                                <th>更新时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subItemRatingsTableBody">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="admin-loading">
+                                        <div class="admin-loading-spinner"></div>
+                                        <p>正在加载子项评分...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="admin-pagination" id="subItemRatingsPagination">
+                        <!-- 分页将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+
+                <div class="admin-tab-panel" id="customQaPanel">
+                    <div class="admin-toolbar">
+                        <div class="admin-search-group">
+                            <input type="text" class="admin-search-input" id="customQaSearch" 
+                                   placeholder="搜索测试标题...">
+                        </div>
+                        <button class="admin-mini-btn" type="button" data-action="custom-test-batch-delete">批量删除</button>
+                    </div>
+
+                    <div class="admin-section-title">自定义测试列表</div>
+                    <table class="admin-data-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="customTestSelectAll" data-action="custom-test-select-all">
+                                </th>
+                                <th>测试ID</th>
+                                <th>标题</th>
+                                <th>问题数</th>
+                                <th>分享数</th>
+                                <th>回答数</th>
+                                <th>审核状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customTestsTableBody">
+                            <tr>
+                                <td colspan="9">
+                                    <div class="admin-loading">
+                                        <div class="admin-loading-spinner"></div>
+                                        <p>正在加载自定义测试...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="admin-pagination" id="customQaPagination"></div>
+
+                    <div class="admin-divider"></div>
+                    <div class="admin-section-title">问题列表</div>
+                    <div id="customQuestionsList" class="admin-question-list">
+                        <div class="text-center-padding">请选择上方测试查看问题</div>
+                    </div>
+
+                    <div class="admin-divider"></div>
+                    <div class="admin-section-title">回答列表</div>
+                    <table class="admin-data-table">
+                        <thead>
+                            <tr>
+                                <th>回答ID</th>
+                                <th>分享码</th>
+                                <th>回答内容</th>
+                                <th>完成时间</th>
+                                <th>提交时间</th>
+                                <th>IP地址</th>
+                                <th>审核状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customResponsesTableBody">
+                            <tr>
+                                <td colspan="8" class="text-center-padding">
+                                    请选择上方测试查看回答
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="admin-pagination" id="customResponsesPagination"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 编辑测试模态框 -->
+    <div class="admin-modal" id="editTestModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">编辑测试</h3>
+                <button class="admin-modal-close" type="button" data-action="close-edit-test">&times;</button>
+            </div>
+            <form id="editTestForm">
+                <input type="hidden" id="editTestId">
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="editTestName">测试名称</label>
+                    <input type="text" class="admin-form-input" id="editTestName" required>
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="editTestDescription">描述</label>
+                    <textarea class="admin-form-textarea" id="editTestDescription" rows="3"></textarea>
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label">
+                        <input type="checkbox" id="editTestPublic"> 公开测试
+                    </label>
+                </div>
+                <div class="admin-form-actions">
+                    <button type="button" class="admin-form-btn secondary" data-action="close-edit-test">取消</button>
+                    <button type="submit" class="admin-form-btn primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="admin-modal" id="changePasswordModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">修改密码</h3>
+                <button class="admin-modal-close" type="button" data-action="close-change-password">&times;</button>
+            </div>
+            <form id="changePasswordForm">
+                <div class="admin-modal-body">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label" for="currentPassword">当前密码</label>
+                        <input type="password" class="admin-form-input" id="currentPassword" required minlength="6" maxlength="100">
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label" for="newPassword">新密码</label>
+                        <input type="password" class="admin-form-input" id="newPassword" required minlength="6" maxlength="100">
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label" for="confirmPassword">确认新密码</label>
+                        <input type="password" class="admin-form-input" id="confirmPassword" required minlength="6" maxlength="100">
+                    </div>
+                </div>
+                <div class="admin-form-actions">
+                    <button type="button" class="admin-form-btn secondary" data-action="close-change-password">取消</button>
+                    <button type="submit" class="admin-form-btn primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 查看回答详情模态框 -->
+    <div class="admin-modal" id="viewAnswerModal">
+        <div class="admin-modal-content" style="max-width: 600px;">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">回答详情</h3>
+                <button class="admin-modal-close" type="button" data-action="close-view-answer">&times;</button>
+            </div>
+            <div class="admin-modal-body" id="viewAnswerContent">
+                <!-- 回答内容将动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .admin-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .admin-modal.show {
+            display: flex;
+        }
+        .admin-modal-content {
+            background: white;
+            padding: 0;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .admin-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .admin-modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+        .admin-modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        .admin-modal-body {
+            padding: 20px;
+        }
+        .admin-form-group {
+            margin-bottom: 15px;
+        }
+        .admin-form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+        .admin-form-input, .admin-form-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .admin-form-input:focus, .admin-form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .admin-form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+        .admin-form-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+        }
+        .admin-form-btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .admin-form-btn.secondary {
+            background: #f3f4f6;
+            color: #333;
+        }
+        .admin-action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .admin-action-btn.edit {
+            background: #3b82f6;
+            color: white;
+        }
+        .admin-action-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+        .admin-action-btn.view {
+            background: #10b981;
+            color: white;
+        }
+        .admin-action-btn.approve {
+            background: #059669;
+            color: white;
+        }
+        .admin-action-btn.reject {
+            background: #f59e0b;
+            color: white;
+        }
+        .audit-status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .audit-status-badge.pending {
+            color: #92400e;
+            background: #fef3c7;
+        }
+        .audit-status-badge.approved {
+            color: #065f46;
+            background: #d1fae5;
+        }
+        .audit-status-badge.rejected {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+        .answer-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .answer-question {
+            font-weight: 500;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .answer-value {
+            color: #333;
+        }
+        .text-center-padding {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+
+    <script>
+        /**
+         * 用户数据管理功能
+         */
+        class UserDataManager {
+            constructor() {
+                this.token = localStorage.getItem('adminToken');
+                this.currentTab = 'testResults';
+                this.currentPage = {
+                    testResults: 1,
+                    contacts: 1,
+                    subItemRatings: 1,
+                    customQa: 1,
+                    customResponses: 1
+                };
+                this.pageSize = 10;
+                this.searchTimeout = null;
+                this.activeCustomTestId = null;
+
+                this.checkAuthentication();
+                this.initializeEventListeners();
+                this.loadCategoriesForFilter();
+                this.loadTestResults();
+            }
+
+            async getErrorMessage(response, fallback) {
+                try {
+                    const errorData = await response.json();
+                    return errorData?.error?.message || errorData?.message || fallback;
+                } catch (error) {
+                    return fallback;
+                }
+            }
+
+            async requestDeleteConfirmation(message) {
+                if (window.loadingManager && typeof window.loadingManager.showConfirm === 'function') {
+                    return window.loadingManager.showConfirm(message);
+                }
+                return Promise.resolve(window.confirm(message));
+            }
+
+            async confirmDelete(message) {
+                if (!(await this.requestDeleteConfirmation(message))) {
+                    return false;
+                }
+                return this.requestDeleteConfirmation('请再次确认删除，删除后将无法恢复。');
+            }
+
+            async confirmTwoStepAction(firstMessage, secondMessage) {
+                if (!(await this.requestDeleteConfirmation(firstMessage))) {
+                    return false;
+                }
+                return this.requestDeleteConfirmation(secondMessage);
+            }
+
+            /**
+             * 检查管理员身份验证
+             */
+            checkAuthentication() {
+                if (!this.token) {
+                    window.location.href = 'admin-login.html';
+                    return;
+                }
+            }
+
+            /**
+             * 初始化事件监听器
+             */
+            initializeEventListeners() {
+                // 搜索输入
+                ['testResultsSearch', 'contactsSearch', 'subItemRatingsSearch', 'customQaSearch'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', (e) => {
+                        clearTimeout(this.searchTimeout);
+                        this.searchTimeout = setTimeout(() => {
+                            this.currentPage[this.currentTab] = 1;
+                            this.loadCurrentTabData();
+                        }, 500);
+                    });
+                });
+
+                // 日期筛选
+                ['testResultsDateFrom', 'testResultsDateTo', 'contactsDateFrom', 'contactsDateTo'].forEach(id => {
+                    document.getElementById(id).addEventListener('change', () => {
+                        this.currentPage[this.currentTab] = 1;
+                        this.loadCurrentTabData();
+                    });
+                });
+
+                // 类别筛选
+                document.getElementById('categoryFilter').addEventListener('change', () => {
+                    this.currentPage.subItemRatings = 1;
+                    this.loadSubItemRatings();
+                });
+
+                document.addEventListener('click', (event) => {
+                    const actionButton = event.target.closest('[data-action]');
+                    if (actionButton) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        const action = actionButton.dataset.action;
+                        if (action === 'logout') {
+                            logout();
+                            return;
+                        }
+                        if (action === 'change-password') {
+                            showChangePasswordModal();
+                            return;
+                        }
+                        if (action === 'close-change-password') {
+                            hideChangePasswordModal();
+                            return;
+                        }
+                        if (action === 'close-edit-test') {
+                            hideEditTestModal();
+                            return;
+                        }
+                        if (action === 'close-view-answer') {
+                            hideViewAnswerModal();
+                            return;
+                        }
+                        if (action === 'export') {
+                            const exportType = actionButton.dataset.exportType;
+                            if (exportType) {
+                                exportData(exportType);
+                            }
+                            return;
+                        }
+                        if (action === 'custom-test-batch-delete') {
+                            this.batchDeleteCustomTests();
+                            return;
+                        }
+                        if (action === 'test-result-batch-delete') {
+                            this.batchDeleteTestResults();
+                            return;
+                        }
+                        if (action === 'contact-batch-delete') {
+                            this.batchDeleteContacts();
+                            return;
+                        }
+                        if (action === 'sub-item-rating-batch-delete') {
+                            this.batchDeleteSubItemRatings();
+                            return;
+                        }
+                        if (action === 'delete-test-result') {
+                            const resultId = actionButton.dataset.resultId;
+                            if (resultId) {
+                                this.deleteTestResult(resultId);
+                            }
+                            return;
+                        }
+                        if (action === 'delete-contact') {
+                            const contactId = actionButton.dataset.contactId;
+                            if (contactId) {
+                                this.deleteContact(contactId);
+                            }
+                            return;
+                        }
+                        if (action === 'view-answer') {
+                            const encodedAnswers = actionButton.dataset.answers;
+                            if (encodedAnswers) {
+                                this.viewAnswer(encodedAnswers);
+                            }
+                            return;
+                        }
+                        if (action === 'delete-response') {
+                            const responseId = actionButton.dataset.responseId;
+                            if (responseId) {
+                                this.deleteResponse(responseId);
+                            }
+                            return;
+                        }
+                        if (action === 'custom-test-view') {
+                            const testId = actionButton.dataset.testId;
+                            if (testId) {
+                                this.selectCustomTest(testId, actionButton);
+                            }
+                            return;
+                        }
+                        if (action === 'custom-test-edit') {
+                            const testId = actionButton.dataset.testId;
+                            const name = decodeURIComponent(actionButton.dataset.testName || '');
+                            const description = decodeURIComponent(actionButton.dataset.testDescription || '');
+                            const isPublic = actionButton.dataset.testPublic === 'true';
+                            if (testId) {
+                                this.editCustomTest(testId, name, description, isPublic);
+                            }
+                            return;
+                        }
+                        if (action === 'custom-test-delete') {
+                            const testId = actionButton.dataset.testId;
+                            if (testId) {
+                                this.deleteCustomTest(testId);
+                            }
+                            return;
+                        }
+                        if (action === 'custom-test-approve') {
+                            const testId = actionButton.dataset.testId;
+                            if (testId) {
+                                this.updateCustomTestAuditStatus(testId, 'approved');
+                            }
+                            return;
+                        }
+                        if (action === 'custom-test-reject') {
+                            const testId = actionButton.dataset.testId;
+                            if (testId) {
+                                this.updateCustomTestAuditStatus(testId, 'rejected');
+                            }
+                            return;
+                        }
+                        if (action === 'custom-response-approve') {
+                            const responseId = actionButton.dataset.responseId;
+                            if (responseId) {
+                                this.updateCustomResponseAuditStatus(responseId, 'approved');
+                            }
+                            return;
+                        }
+                        if (action === 'custom-response-reject') {
+                            const responseId = actionButton.dataset.responseId;
+                            if (responseId) {
+                                this.updateCustomResponseAuditStatus(responseId, 'rejected');
+                            }
+                            return;
+                        }
+                    }
+                    if (event.target.id === 'customTestSelectAll') {
+                        this.toggleSelectAllCustomTests(event.target.checked);
+                        return;
+                    }
+                    if (event.target.id === 'testResultSelectAll') {
+                        this.toggleSelectAllTestResults(event.target.checked);
+                        return;
+                    }
+                    if (event.target.id === 'contactSelectAll') {
+                        this.toggleSelectAllContacts(event.target.checked);
+                        return;
+                    }
+                    if (event.target.id === 'subItemRatingSelectAll') {
+                        this.toggleSelectAllSubItemRatings(event.target.checked);
+                        return;
+                    }
+                    const paginationButton = event.target.closest('.admin-pagination-btn');
+                    if (!paginationButton || paginationButton.disabled) {
+                        return;
+                    }
+                    const tabName = paginationButton.dataset.tab;
+                    const page = parseInt(paginationButton.dataset.page, 10);
+                    if (!tabName || Number.isNaN(page)) {
+                        return;
+                    }
+                    this.goToPage(tabName, page);
+                });
+
+                document.addEventListener('change', (event) => {
+                    if (event.target.classList.contains('test-result-checkbox')) {
+                        this.updateTestResultSelectAll();
+                        return;
+                    }
+                    if (event.target.classList.contains('contact-checkbox')) {
+                        this.updateContactSelectAll();
+                        return;
+                    }
+                    if (event.target.classList.contains('sub-item-rating-checkbox')) {
+                        this.updateSubItemRatingSelectAll();
+                        return;
+                    }
+                    if (event.target.classList.contains('custom-test-checkbox')) {
+                        this.updateCustomTestSelectAll();
+                    }
+                });
+            }
+
+            async loadCategoriesForFilter() {
+                try {
+                    if (!this.token) {
+                        return;
+                    }
+                    const response = await fetch('/api/admin/categories', {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+                                
+                    if (response.status === 401) {
+                        console.error('Token 无效或已过期，请重新登录');
+                        localStorage.removeItem('adminToken');
+                        window.location.href = 'admin-login.html';
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '加载类别失败');
+                        throw new Error(message);
+                    }
+                    const result = await response.json();
+                                
+                    if (!result.success) {
+                        throw new Error(result.message || '获取类别失败');
+                    }
+                                
+                    const select = document.getElementById('categoryFilter');
+                    const categories = result.data?.categories;
+                    const options = (Array.isArray(categories) ? categories : []).map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                    select.innerHTML = `<option value="">所有类别</option>${options}`;
+                } catch (error) {
+                    console.error('加载类别失败:', error);
+                }
+            }
+
+            toggleSelectAllByClass(checkboxClassName, checked) {
+                document.querySelectorAll(`.${checkboxClassName}`).forEach(checkbox => {
+                    checkbox.checked = checked;
+                });
+            }
+
+            updateSelectAllByClass(selectAllId, checkboxClassName) {
+                const selectAll = document.getElementById(selectAllId);
+                if (!selectAll) {
+                    return;
+                }
+
+                const checkboxes = Array.from(document.querySelectorAll(`.${checkboxClassName}`));
+                if (checkboxes.length === 0) {
+                    selectAll.checked = false;
+                    return;
+                }
+
+                selectAll.checked = checkboxes.every(checkbox => checkbox.checked);
+            }
+
+            getSelectedIdsByClass(checkboxClassName) {
+                return Array.from(document.querySelectorAll(`.${checkboxClassName}`))
+                    .filter(checkbox => checkbox.checked)
+                    .map(checkbox => checkbox.value);
+            }
+
+            toggleSelectAllTestResults(checked) {
+                this.toggleSelectAllByClass('test-result-checkbox', checked);
+            }
+
+            updateTestResultSelectAll() {
+                this.updateSelectAllByClass('testResultSelectAll', 'test-result-checkbox');
+            }
+
+            getSelectedTestResultIds() {
+                return this.getSelectedIdsByClass('test-result-checkbox');
+            }
+
+            toggleSelectAllContacts(checked) {
+                this.toggleSelectAllByClass('contact-checkbox', checked);
+            }
+
+            updateContactSelectAll() {
+                this.updateSelectAllByClass('contactSelectAll', 'contact-checkbox');
+            }
+
+            getSelectedContactIds() {
+                return this.getSelectedIdsByClass('contact-checkbox');
+            }
+
+            toggleSelectAllSubItemRatings(checked) {
+                this.toggleSelectAllByClass('sub-item-rating-checkbox', checked);
+            }
+
+            updateSubItemRatingSelectAll() {
+                this.updateSelectAllByClass('subItemRatingSelectAll', 'sub-item-rating-checkbox');
+            }
+
+            getSelectedSubItemRatingIds() {
+                return this.getSelectedIdsByClass('sub-item-rating-checkbox');
+            }
+
+            toggleSelectAllCustomTests(checked) {
+                this.toggleSelectAllByClass('custom-test-checkbox', checked);
+            }
+
+            updateCustomTestSelectAll() {
+                this.updateSelectAllByClass('customTestSelectAll', 'custom-test-checkbox');
+            }
+
+            getSelectedCustomTestIds() {
+                return this.getSelectedIdsByClass('custom-test-checkbox');
+            }
+
+            async batchDeleteTestResults() {
+                const ids = this.getSelectedTestResultIds();
+                if (ids.length === 0) {
+                    this.showError('请先勾选要删除的测试结果');
+                    return;
+                }
+
+                if (!(await this.confirmDelete(`确定要删除选中的 ${ids.length} 条测试结果吗？此操作不可恢复。`))) {
+                    return;
+                }
+
+                let successCount = 0;
+                let failCount = 0;
+
+                for (const resultId of ids) {
+                    try {
+                        const response = await fetch(`/api/admin/test-results/${resultId}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${this.token}` }
+                        });
+
+                        if (response.status === 401) {
+                            this.handleUnauthorized();
+                            return;
+                        }
+                        if (!response.ok) {
+                            const message = await this.getErrorMessage(response, '删除测试结果失败');
+                            throw new Error(message);
+                        }
+
+                        successCount++;
+                    } catch (error) {
+                        failCount++;
+                        console.error(`批量删除测试结果失败: ${resultId}`, error);
+                    }
+                }
+
+                if (successCount > 0) {
+                    this.showSuccess(`已删除 ${successCount} 条测试结果${failCount > 0 ? `，失败 ${failCount} 条` : ''}`);
+                } else {
+                    this.showError(`删除失败${failCount > 0 ? `（失败 ${failCount} 条）` : ''}`);
+                }
+
+                this.currentPage.testResults = 1;
+                this.loadTestResults();
+            }
+
+            async batchDeleteContacts() {
+                const ids = this.getSelectedContactIds();
+                if (ids.length === 0) {
+                    this.showError('请先勾选要删除的联系方式');
+                    return;
+                }
+
+                if (!(await this.confirmDelete(`确定要删除选中的 ${ids.length} 条联系方式吗？此操作不可恢复。`))) {
+                    return;
+                }
+
+                let successCount = 0;
+                let failCount = 0;
+
+                for (const contactId of ids) {
+                    try {
+                        const response = await fetch(`/api/admin/contacts/${contactId}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${this.token}` }
+                        });
+
+                        if (response.status === 401) {
+                            this.handleUnauthorized();
+                            return;
+                        }
+                        if (!response.ok) {
+                            const message = await this.getErrorMessage(response, '删除联系方式失败');
+                            throw new Error(message);
+                        }
+
+                        successCount++;
+                    } catch (error) {
+                        failCount++;
+                        console.error(`批量删除联系方式失败: ${contactId}`, error);
+                    }
+                }
+
+                if (successCount > 0) {
+                    this.showSuccess(`已删除 ${successCount} 条联系方式${failCount > 0 ? `，失败 ${failCount} 条` : ''}`);
+                } else {
+                    this.showError(`删除失败${failCount > 0 ? `（失败 ${failCount} 条）` : ''}`);
+                }
+
+                this.currentPage.contacts = 1;
+                this.loadContacts();
+            }
+
+            async batchDeleteSubItemRatings() {
+                const ids = this.getSelectedSubItemRatingIds();
+                if (ids.length === 0) {
+                    this.showError('请先勾选要删除的子项评分');
+                    return;
+                }
+
+                if (!(await this.confirmDelete(`确定要删除选中的 ${ids.length} 条子项评分吗？此操作不可恢复。`))) {
+                    return;
+                }
+
+                let successCount = 0;
+                let failCount = 0;
+
+                for (const ratingId of ids) {
+                    try {
+                        const response = await fetch(`/api/admin/sub-item-ratings/${ratingId}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${this.token}` }
+                        });
+
+                        if (response.status === 401) {
+                            this.handleUnauthorized();
+                            return;
+                        }
+                        if (!response.ok) {
+                            const message = await this.getErrorMessage(response, '删除子项评分失败');
+                            throw new Error(message);
+                        }
+
+                        successCount++;
+                    } catch (error) {
+                        failCount++;
+                        console.error(`批量删除子项评分失败: ${ratingId}`, error);
+                    }
+                }
+
+                if (successCount > 0) {
+                    this.showSuccess(`已删除 ${successCount} 条子项评分${failCount > 0 ? `，失败 ${failCount} 条` : ''}`);
+                } else {
+                    this.showError(`删除失败${failCount > 0 ? `（失败 ${failCount} 条）` : ''}`);
+                }
+
+                this.currentPage.subItemRatings = 1;
+                this.loadSubItemRatings();
+            }
+
+            async batchDeleteCustomTests() {
+                const ids = this.getSelectedCustomTestIds();
+                if (ids.length === 0) {
+                    this.showError('请先勾选要删除的测试');
+                    return;
+                }
+
+                if (!(await this.confirmDelete(`确定要删除选中的 ${ids.length} 个测试吗？这将同时删除相关分享与回答记录，且不可恢复。`))) {
+                    return;
+                }
+
+                let successCount = 0;
+                let failCount = 0;
+
+                for (const testId of ids) {
+                    try {
+                        const response = await fetch(`/api/admin/custom-tests/${testId}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${this.token}` }
+                        });
+
+                        if (response.status === 401) {
+                            this.handleUnauthorized();
+                            return;
+                        }
+                        if (!response.ok) {
+                            const message = await this.getErrorMessage(response, '删除失败');
+                            throw new Error(message);
+                        }
+
+                        successCount++;
+                    } catch (error) {
+                        failCount++;
+                        console.error(`批量删除失败: ${testId}`, error);
+                    }
+                }
+
+                if (successCount > 0) {
+                    this.showSuccess(`已删除 ${successCount} 个测试${failCount > 0 ? `，失败 ${failCount} 个` : ''}`);
+                } else {
+                    this.showError(`删除失败${failCount > 0 ? `（失败 ${failCount} 个）` : ''}`);
+                }
+
+                this.currentPage.customQa = 1;
+                this.activeCustomTestId = null;
+                document.getElementById('customQuestionsList').innerHTML = '<div class="text-center-padding">请选择上方测试查看问题</div>';
+                document.getElementById('customResponsesTableBody').innerHTML = '<tr><td colspan="8" class="text-center-padding">请选择上方测试查看回答</td></tr>';
+                this.loadCustomTests();
+            }
+
+            /**
+             * 加载当前标签页数据
+             */
+            loadCurrentTabData() {
+                switch (this.currentTab) {
+                    case 'testResults':
+                        this.loadTestResults();
+                        break;
+                    case 'contacts':
+                        this.loadContacts();
+                        break;
+                    case 'subItemRatings':
+                        this.loadSubItemRatings();
+                        break;
+                    case 'customQa':
+                        this.loadCustomTests();
+                        break;
+                }
+            }
+
+            /**
+             * 加载测试结果
+             */
+            async loadTestResults() {
+                try {
+                    const searchText = document.getElementById('testResultsSearch').value;
+                    const dateFrom = document.getElementById('testResultsDateFrom').value;
+                    const dateTo = document.getElementById('testResultsDateTo').value;
+
+                    const params = new URLSearchParams({
+                        page: this.currentPage.testResults,
+                        limit: this.pageSize
+                    });
+
+                    if (searchText) params.append('search', searchText);
+                    if (dateFrom) params.append('dateFrom', dateFrom);
+                    if (dateTo) params.append('dateTo', dateTo);
+
+                    const response = await fetch(`/api/admin/test-results?${params}`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            this.handleUnauthorized();
+                            return;
+                        }
+                        throw new Error('Failed to load test results');
+                    }
+
+                    const result = await response.json();
+                    const testResults = result.data?.testResults || result.data?.items || [];
+                    const pagination = result.data?.pagination || {};
+                    const stats = result.data?.stats || {
+                        total: pagination.total || 0,
+                        today: 0,
+                        thisWeek: 0,
+                        thisMonth: 0
+                    };
+                    this.renderTestResults(testResults);
+                    this.renderPagination('testResults', pagination);
+                    this.renderTestResultsStats(stats);
+
+                } catch (error) {
+                    console.error('加载测试结果失败:', error);
+                    this.showError('加载测试结果失败');
+                }
+            }
+
+            /**
+             * 渲染测试结果
+             */
+            renderTestResults(testResults) {
+                const tbody = document.getElementById('testResultsTableBody');
+                
+                if (!testResults || testResults.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center-padding">
+                                暂无测试结果数据
+                            </td>
+                        </tr>
+                    `;
+                    const selectAll = document.getElementById('testResultSelectAll');
+                    if (selectAll) {
+                        selectAll.checked = false;
+                    }
+                    return;
+                }
+
+                const resultsHTML = testResults.map(result => {
+                    const date = new Date(result.created_at);
+                    const dateStr = date.toLocaleString('zh-CN');
+                    const userId = this.getReadableId(result.user_id);
+                    const resultTable = this.buildResultTable(result.test_results, result.test_type);
+                    
+                    return `
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="test-result-checkbox" value="${String(result.id || result.user_id || '').replace(/"/g, '&quot;')}">
+                            </td>
+                            <td>
+                                <span class="admin-user-id" title="${result.user_id}" data-full-id="${result.user_id}">
+                                    ${userId}
+                                </span>
+                            </td>
+                            <td>${dateStr}</td>
+                            <td>
+                                ${resultTable}
+                            </td>
+                            <td>${result.ip_address || '未知'}</td>
+                            <td>
+                                <button class="admin-action-btn delete" type="button" data-action="delete-test-result" data-result-id="${result.id || result.user_id}">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = resultsHTML;
+                const selectAll = document.getElementById('testResultSelectAll');
+                if (selectAll) {
+                    selectAll.checked = false;
+                }
+                this.bindCopyUserId();
+            }
+
+            buildResultTable(testResults, testType) {
+                if (!testResults) {
+                    return '<div class="admin-result-text">暂无结果</div>';
+                }
+                if (typeof testResults === 'string') {
+                    const text = this.escapeHtml(testResults);
+                    return `<div class="admin-result-text">${text}</div>`;
+                }
+                if (Array.isArray(testResults)) {
+                    const preview = this.escapeHtml(JSON.stringify(testResults.slice(0, 5)));
+                    return `
+                        <div class="admin-result-card">
+                            <div class="admin-result-meta">${this.escapeHtml(testType || 'standard')} | ${testResults.length} 项</div>
+                            <div class="admin-result-text">${preview}${testResults.length > 5 ? '...' : ''}</div>
+                        </div>
+                    `;
+                }
+                if (typeof testResults !== 'object') {
+                    return `<div class="admin-result-text">${this.escapeHtml(String(testResults))}</div>`;
+                }
+                const entries = Object.entries(testResults);
+                if (entries.length === 0) {
+                    return `<div class="admin-result-text">${this.escapeHtml(testType || 'standard')} | 空结果</div>`;
+                }
+                const sorted = entries
+                    .slice()
+                    .sort((a, b) => {
+                        const av = typeof a[1] === 'number' ? a[1] : -Infinity;
+                        const bv = typeof b[1] === 'number' ? b[1] : -Infinity;
+                        return bv - av;
+                    })
+                    .slice(0, 6);
+                const rows = sorted.map(([key, value]) => `
+                    <tr>
+                        <td class="admin-result-key">${this.escapeHtml(key)}</td>
+                        <td class="admin-result-value">${this.formatResultValue(value)}</td>
+                    </tr>
+                `).join('');
+                return `
+                    <div class="admin-result-card">
+                        <div class="admin-result-meta">${this.escapeHtml(testType || 'standard')} | ${entries.length} 项</div>
+                        <table class="admin-result-table">
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            formatResultValue(value) {
+                if (value === null || value === undefined) {
+                    return '-';
+                }
+                if (typeof value === 'number') {
+                    return Number.isInteger(value) ? String(value) : value.toFixed(2);
+                }
+                if (typeof value === 'string') {
+                    return this.escapeHtml(value);
+                }
+                return this.escapeHtml(JSON.stringify(value));
+            }
+
+            escapeHtml(value) {
+                return String(value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            getReadableId(id) {
+                if (!id) {
+                    return '未知';
+                }
+                if (id.length <= 16) {
+                    return id;
+                }
+                return `${id.substring(0, 8)}...${id.substring(id.length - 6)}`;
+            }
+
+            bindCopyUserId() {
+                document.querySelectorAll('.admin-user-id').forEach(element => {
+                    element.addEventListener('click', () => {
+                        const fullId = element.getAttribute('data-full-id');
+                        if (!fullId || !navigator.clipboard) {
+                            return;
+                        }
+                        navigator.clipboard.writeText(fullId).then(() => {
+                            this.showSuccess('用户ID已复制');
+                        }).catch(() => {
+                            this.showError('复制失败，请手动复制');
+                        });
+                    });
+                });
+            }
+
+            /**
+             * 渲染测试结果统计
+             */
+            renderTestResultsStats(stats) {
+                const container = document.getElementById('testResultsStats');
+                container.innerHTML = `
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.total}</div>
+                        <div class="admin-stat-label">总测试次数</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.today}</div>
+                        <div class="admin-stat-label">今日测试</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.thisWeek}</div>
+                        <div class="admin-stat-label">本周测试</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.thisMonth}</div>
+                        <div class="admin-stat-label">本月测试</div>
+                    </div>
+                `;
+            }
+
+            /**
+             * 加载联系方式
+             */
+            async loadContacts() {
+                try {
+                    const searchText = document.getElementById('contactsSearch').value;
+                    const dateFrom = document.getElementById('contactsDateFrom').value;
+                    const dateTo = document.getElementById('contactsDateTo').value;
+
+                    const params = new URLSearchParams({
+                        page: this.currentPage.contacts,
+                        limit: this.pageSize
+                    });
+
+                    if (searchText) params.append('search', searchText);
+                    if (dateFrom) params.append('dateFrom', dateFrom);
+                    if (dateTo) params.append('dateTo', dateTo);
+
+                    const response = await fetch(`/api/admin/contacts?${params}`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '加载联系方式失败');
+                        throw new Error(message);
+                    }
+
+                    const result = await response.json();
+                    const contacts = result.data?.contacts || result.data?.items || [];
+                    const pagination = result.data?.pagination || {};
+                    const stats = result.data?.stats || {
+                        total: pagination.total || 0,
+                        today: 0,
+                        thisWeek: 0,
+                        thisMonth: 0
+                    };
+                    this.renderContacts(contacts);
+                    this.renderPagination('contacts', pagination);
+                    this.renderContactsStats(stats);
+
+                } catch (error) {
+                    console.error('加载联系方式失败:', error);
+                    this.showError('加载联系方式失败');
+                }
+            }
+
+            /**
+             * 渲染联系方式
+             */
+            renderContacts(contacts) {
+                const tbody = document.getElementById('contactsTableBody');
+                
+                if (!contacts || contacts.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center-padding">
+                                暂无联系方式数据
+                            </td>
+                        </tr>
+                    `;
+                    const selectAll = document.getElementById('contactSelectAll');
+                    if (selectAll) {
+                        selectAll.checked = false;
+                    }
+                    return;
+                }
+
+                const contactsHTML = contacts.map(contact => {
+                    const date = new Date(contact.created_at);
+                    const dateStr = date.toLocaleString('zh-CN');
+                    const fullUserId = contact.user_id || '';
+                    const userId = this.getReadableId(fullUserId);
+                    const safeContactInfo = this.escapeHtml(contact.contact_info || '-');
+                    
+                    return `
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="contact-checkbox" value="${String(contact.id || contact.user_id || '').replace(/"/g, '&quot;')}">
+                            </td>
+                            <td>
+                                <span class="admin-user-id" title="${fullUserId}" data-full-id="${fullUserId}">
+                                    ${userId}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="admin-contact-info" title="${safeContactInfo}">
+                                    ${safeContactInfo}
+                                </div>
+                            </td>
+                            <td>${dateStr}</td>
+                            <td>${this.escapeHtml(contact.ip_address || '未知')}</td>
+                            <td>
+                                <button class="admin-action-btn delete" type="button" data-action="delete-contact" data-contact-id="${contact.id || contact.user_id}">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = contactsHTML;
+                const selectAll = document.getElementById('contactSelectAll');
+                if (selectAll) {
+                    selectAll.checked = false;
+                }
+                this.bindCopyUserId();
+            }
+
+            /**
+             * 渲染联系方式统计
+             */
+            renderContactsStats(stats) {
+                const container = document.getElementById('contactsStats');
+                container.innerHTML = `
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.total}</div>
+                        <div class="admin-stat-label">总联系方式</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.today}</div>
+                        <div class="admin-stat-label">今日新增</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.thisWeek}</div>
+                        <div class="admin-stat-label">本周新增</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.thisMonth}</div>
+                        <div class="admin-stat-label">本月新增</div>
+                    </div>
+                `;
+            }
+
+            /**
+             * 加载子项评分
+             */
+            async loadSubItemRatings() {
+                try {
+                    const searchText = document.getElementById('subItemRatingsSearch').value;
+                    const category = document.getElementById('categoryFilter').value;
+
+                    const params = new URLSearchParams({
+                        page: this.currentPage.subItemRatings,
+                        limit: this.pageSize
+                    });
+
+                    if (searchText) params.append('search', searchText);
+                    if (category) params.append('category', category);
+
+                    const response = await fetch(`/api/admin/sub-item-ratings?${params}`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '加载子项评分失败');
+                        throw new Error(message);
+                    }
+
+                    const result = await response.json();
+                    this.renderSubItemRatings(result.data.ratings);
+                    this.renderPagination('subItemRatings', result.data.pagination);
+                    this.renderSubItemRatingsStats(result.data.stats);
+
+                } catch (error) {
+                    console.error('加载子项评分失败:', error);
+                    this.showError('加载子项评分失败');
+                }
+            }
+
+            /**
+             * 渲染子项评分
+             */
+            renderSubItemRatings(ratings) {
+                const tbody = document.getElementById('subItemRatingsTableBody');
+                
+                if (!ratings || ratings.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center-padding">
+                                暂无子项评分数据
+                            </td>
+                        </tr>
+                    `;
+                    const selectAll = document.getElementById('subItemRatingSelectAll');
+                    if (selectAll) {
+                        selectAll.checked = false;
+                    }
+                    return;
+                }
+
+                const ratingsHTML = ratings.map(rating => {
+                    const date = new Date(rating.updated_at);
+                    const dateStr = date.toLocaleString('zh-CN');
+                    const fullUserId = rating.user_id || '';
+                    const userId = this.getReadableId(fullUserId);
+                    
+                    return `
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="sub-item-rating-checkbox" value="${String(rating.id || '').replace(/"/g, '&quot;')}">
+                            </td>
+                            <td>
+                                <span class="admin-user-id" title="${fullUserId}" data-full-id="${fullUserId}">
+                                    ${userId}
+                                </span>
+                            </td>
+                            <td>${this.escapeHtml(rating.category_name || '-')}</td>
+                            <td>${this.escapeHtml(rating.sub_item_name || '-')}</td>
+                            <td>
+                                <span class="admin-test-score">${this.escapeHtml(String(rating.rating))}%</span>
+                            </td>
+                            <td>${dateStr}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = ratingsHTML;
+                const selectAll = document.getElementById('subItemRatingSelectAll');
+                if (selectAll) {
+                    selectAll.checked = false;
+                }
+                this.bindCopyUserId();
+            }
+
+            /**
+             * 渲染子项评分统计
+             */
+            renderSubItemRatingsStats(stats) {
+                const container = document.getElementById('subItemRatingsStats');
+                container.innerHTML = `
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.total}</div>
+                        <div class="admin-stat-label">总评分记录</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.uniqueUsers}</div>
+                        <div class="admin-stat-label">参与用户</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.avgRating}%</div>
+                        <div class="admin-stat-label">平均评分</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-number">${stats.categories}</div>
+                        <div class="admin-stat-label">涉及类别</div>
+                    </div>
+                `;
+            }
+
+            async loadCustomTests() {
+                try {
+                    const searchText = document.getElementById('customQaSearch').value;
+                    const params = new URLSearchParams({
+                        page: this.currentPage.customQa,
+                        limit: this.pageSize
+                    });
+                    if (searchText) params.append('search', searchText);
+
+                    const response = await fetch(`/api/admin/custom-tests?${params}`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            this.handleUnauthorized();
+                            return;
+                        }
+                        throw new Error('Failed to load custom tests');
+                    }
+
+                    const result = await response.json();
+                    this.renderCustomTests(result.data.customTests);
+                    this.renderPagination('customQa', result.data.pagination);
+
+                } catch (error) {
+                    console.error('加载自定义测试失败:', error);
+                    this.showError('加载自定义测试失败');
+                }
+            }
+
+            renderCustomTests(customTests) {
+                const tbody = document.getElementById('customTestsTableBody');
+
+                if (!customTests || customTests.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="9" class="text-center-padding">
+                                暂无自定义测试数据
+                            </td>
+                        </tr>
+                    `;
+                    const selectAll = document.getElementById('customTestSelectAll');
+                    if (selectAll) {
+                        selectAll.checked = false;
+                    }
+                    return;
+                }
+
+                const testsHTML = customTests.map(test => {
+                    const date = new Date(test.createdAt);
+                    const dateStr = date.toLocaleString('zh-CN');
+                    const testId = test.id.substring(0, 8) + '...';
+                    const encodedName = encodeURIComponent(test.name || '');
+                    const encodedDescription = encodeURIComponent(test.description || '');
+                    const isPublic = test.isPublic ? 'true' : 'false';
+                    return `
+                        <tr class="custom-test-row" data-test-id="${test.id}">
+                            <td>
+                                <input type="checkbox" class="custom-test-checkbox" value="${test.id}">
+                            </td>
+                            <td><span class="admin-user-id" title="${test.id}">${testId}</span></td>
+                            <td>${test.name || '未命名'}</td>
+                            <td>${test.questionCount}</td>
+                            <td>${test.shareCount}</td>
+                            <td>${test.responseCount}</td>
+                            <td>${this.renderAuditStatusBadge(test.auditStatus)}</td>
+                            <td>${dateStr}</td>
+                            <td>
+                                <button class="admin-action-btn view" type="button" data-action="custom-test-view" data-test-id="${test.id}">查看</button>
+                                <button class="admin-action-btn edit" type="button" data-action="custom-test-edit" data-test-id="${test.id}" data-test-name="${encodedName}" data-test-description="${encodedDescription}" data-test-public="${isPublic}">编辑</button>
+                                <button class="admin-action-btn approve" type="button" data-action="custom-test-approve" data-test-id="${test.id}">通过</button>
+                                <button class="admin-action-btn reject" type="button" data-action="custom-test-reject" data-test-id="${test.id}">驳回</button>
+                                <button class="admin-action-btn delete" type="button" data-action="custom-test-delete" data-test-id="${test.id}">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = testsHTML;
+                this.syncActiveCustomTestRow();
+                const selectAll = document.getElementById('customTestSelectAll');
+                if (selectAll) {
+                    selectAll.checked = false;
+                }
+                document.querySelectorAll('.custom-test-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', () => this.updateCustomTestSelectAll());
+                });
+            }
+
+            syncActiveCustomTestRow() {
+                const rows = document.querySelectorAll('#customTestsTableBody tr.custom-test-row');
+                rows.forEach((row) => {
+                    if (row.dataset.testId === this.activeCustomTestId) {
+                        row.classList.add('is-active');
+                    } else {
+                        row.classList.remove('is-active');
+                    }
+                });
+            }
+
+            async selectCustomTest(testId, actionButton = null) {
+                this.activeCustomTestId = testId;
+                this.currentPage.customResponses = 1;
+                if (actionButton) {
+                    const selectedRow = actionButton.closest('tr');
+                    if (selectedRow) {
+                        document.querySelectorAll('#customTestsTableBody tr.custom-test-row').forEach((row) => row.classList.remove('is-active'));
+                        selectedRow.classList.add('is-active');
+                    }
+                } else {
+                    this.syncActiveCustomTestRow();
+                }
+                const questionContainer = document.getElementById('customQuestionsList');
+                const responsesTableBody = document.getElementById('customResponsesTableBody');
+                questionContainer.innerHTML = '<div class="text-center-padding">正在加载问题...</div>';
+                responsesTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center-padding">正在加载回答...</td>
+                    </tr>
+                `;
+                await this.loadCustomTestDetail();
+                await this.loadCustomTestResponses();
+            }
+
+            async loadCustomTestDetail() {
+                const container = document.getElementById('customQuestionsList');
+                if (!this.activeCustomTestId) {
+                    container.innerHTML = '<div class="text-center-padding">请选择上方测试查看问题</div>';
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/admin/custom-tests/${this.activeCustomTestId}`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            this.handleUnauthorized();
+                            return;
+                        }
+                        throw new Error('Failed to load custom test detail');
+                    }
+
+                    const result = await response.json();
+                    this.renderCustomQuestions(result.data);
+                } catch (error) {
+                    console.error('加载测试问题失败:', error);
+                    container.innerHTML = '<div class="text-center-padding">加载问题失败</div>';
+                }
+            }
+
+            renderCustomQuestions(test) {
+                const container = document.getElementById('customQuestionsList');
+                if (!test || !test.questions || test.questions.length === 0) {
+                    container.innerHTML = '<div class="text-center-padding">暂无问题</div>';
+                    return;
+                }
+
+                const questionsHtml = test.questions.map((question, index) => `
+                    <div class="admin-question-item">
+                        <div class="admin-question-index">Q${index + 1}</div>
+                        <div class="admin-question-text">${this.escapeHtml(this.getCustomQuestionText(question))}</div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = questionsHtml;
+            }
+
+            getCustomQuestionText(question) {
+                if (!question || typeof question !== 'object') {
+                    return '';
+                }
+                const candidates = [question.text, question.questionText, question.title, question.content];
+                for (const candidate of candidates) {
+                    if (typeof candidate === 'string') {
+                        return candidate;
+                    }
+                    if (candidate && typeof candidate === 'object') {
+                        if (typeof candidate.text === 'string') {
+                            return candidate.text;
+                        }
+                        if (typeof candidate.content === 'string') {
+                            return candidate.content;
+                        }
+                        if (typeof candidate.title === 'string') {
+                            return candidate.title;
+                        }
+                    }
+                }
+                return JSON.stringify(question);
+            }
+
+            async loadCustomTestResponses() {
+                const tbody = document.getElementById('customResponsesTableBody');
+                if (!this.activeCustomTestId) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="text-center-padding">
+                                请选择上方测试查看回答
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                try {
+                    const params = new URLSearchParams({
+                        page: this.currentPage.customResponses,
+                        limit: this.pageSize
+                    });
+
+                    const response = await fetch(`/api/admin/custom-tests/${this.activeCustomTestId}/responses?${params}`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            this.handleUnauthorized();
+                            return;
+                        }
+                        throw new Error('Failed to load custom test responses');
+                    }
+
+                    const result = await response.json();
+                    this.renderCustomTestResponses(result.data.responses);
+                    this.renderPagination('customResponses', result.data.pagination);
+
+                } catch (error) {
+                    console.error('加载回答失败:', error);
+                    this.showError('加载回答失败');
+                }
+            }
+
+            renderCustomTestResponses(responses) {
+                const tbody = document.getElementById('customResponsesTableBody');
+
+                if (!responses || responses.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="text-center-padding">
+                                暂无回答数据
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                const responsesHTML = responses.map(response => {
+                    const date = new Date(response.createdAt);
+                    const dateStr = date.toLocaleString('zh-CN');
+                    const responseId = response.id.substring(0, 8) + '...';
+                    const completionTime = response.completionTime ? `${response.completionTime}s` : '-';
+                    const answersText = typeof response.answers === 'string'
+                        ? response.answers
+                        : JSON.stringify(response.answers);
+                    const shortenedAnswers = answersText.length > 80 ? `${answersText.substring(0, 80)}...` : answersText;
+                    const answersData = encodeURIComponent(JSON.stringify(response.answers));
+                    return `
+                        <tr>
+                            <td><span class="admin-user-id" title="${this.escapeHtml(response.id)}">${this.escapeHtml(responseId)}</span></td>
+                            <td>${this.escapeHtml(response.shareCode || '-')}</td>
+                            <td><div class="admin-test-score" title="${this.escapeHtml(answersText)}">${this.escapeHtml(shortenedAnswers)}</div></td>
+                            <td>${completionTime}</td>
+                            <td>${dateStr}</td>
+                            <td>${this.escapeHtml(response.respondentIp || '未知')}</td>
+                            <td>${this.renderAuditStatusBadge(response.auditStatus)}</td>
+                            <td>
+                                <button class="admin-action-btn view" type="button" data-action="view-answer" data-answers="${answersData}">详情</button>
+                                <button class="admin-action-btn approve" type="button" data-action="custom-response-approve" data-response-id="${response.id}">通过</button>
+                                <button class="admin-action-btn reject" type="button" data-action="custom-response-reject" data-response-id="${response.id}">驳回</button>
+                                <button class="admin-action-btn delete" type="button" data-action="delete-response" data-response-id="${response.id}">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = responsesHTML;
+            }
+
+            /**
+             * 渲染分页
+             */
+            renderPagination(tabName, pagination) {
+                const paginationContainer = document.getElementById(`${tabName}Pagination`);
+                const totalPages = pagination.totalPages || 0;
+                const currentPage = pagination.currentPage || pagination.page || 1;
+
+                if (totalPages <= 1) {
+                    paginationContainer.innerHTML = '';
+                    return;
+                }
+
+                let paginationHTML = `
+                    <button class="admin-pagination-btn" type="button" data-tab="${tabName}" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>
+                        上一页
+                    </button>
+                `;
+
+                // 页码按钮
+                const startPage = Math.max(1, currentPage - 2);
+                const endPage = Math.min(totalPages, currentPage + 2);
+
+                for (let i = startPage; i <= endPage; i++) {
+                    paginationHTML += `
+                        <button class="admin-pagination-btn ${i === currentPage ? 'active' : ''}" type="button" data-tab="${tabName}" data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+
+                paginationHTML += `
+                    <button class="admin-pagination-btn" type="button" data-tab="${tabName}" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>
+                        下一页
+                    </button>
+                    <span class="admin-pagination-info">
+                        第 ${currentPage} 页，共 ${totalPages} 页
+                    </span>
+                `;
+
+                paginationContainer.innerHTML = paginationHTML;
+            }
+
+            /**
+             * 跳转到指定页面
+             */
+            goToPage(tabName, page) {
+                this.currentPage[tabName] = page;
+                if (tabName === 'customResponses') {
+                    this.loadCustomTestResponses();
+                } else {
+                    this.loadCurrentTabData();
+                }
+            }
+
+            /**
+             * 显示错误消息
+             */
+            showError(message) {
+                alert(message); // 简单实现，可以替换为更好的通知组件
+            }
+
+            /**
+             * 显示成功消息
+             */
+            showSuccess(message) {
+                alert(message);
+            }
+
+            renderAuditStatusBadge(auditStatus) {
+                const status = auditStatus || 'pending';
+                const textMap = {
+                    pending: '待审核',
+                    approved: '已通过',
+                    rejected: '已驳回'
+                };
+                const displayText = textMap[status] || '待审核';
+                return `<span class="audit-status-badge ${status}">${displayText}</span>`;
+            }
+
+            /**
+             * 编辑自定义测试
+             */
+            editCustomTest(testId, name, description, isPublic) {
+                document.getElementById('editTestId').value = testId;
+                document.getElementById('editTestName').value = name;
+                document.getElementById('editTestDescription').value = description;
+                document.getElementById('editTestPublic').checked = isPublic;
+                document.getElementById('editTestModal').classList.add('show');
+            }
+
+            /**
+             * 保存自定义测试编辑
+             */
+            async saveCustomTest() {
+                const testId = document.getElementById('editTestId').value;
+                const name = document.getElementById('editTestName').value;
+                const description = document.getElementById('editTestDescription').value;
+                const isPublic = document.getElementById('editTestPublic').checked;
+
+                try {
+                    const response = await fetch(`/api/admin/custom-tests/${testId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`
+                        },
+                        body: JSON.stringify({ name, description, isPublic })
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '更新测试失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('测试更新成功');
+                    document.getElementById('editTestModal').classList.remove('show');
+                    this.loadCustomTests();
+                } catch (error) {
+                    console.error('更新测试失败:', error);
+                    this.showError('更新测试失败');
+                }
+            }
+
+            /**
+             * 删除自定义测试
+             */
+            async deleteCustomTest(testId) {
+                if (!(await this.confirmDelete('确定要删除此测试吗？这将同时删除所有相关的分享和回答记录！'))) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/admin/custom-tests/${testId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '删除测试失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('测试删除成功');
+                    this.loadCustomTests();
+                    // 清空问题和回答列表
+                    document.getElementById('customQuestionsList').innerHTML = '<div class="text-center-padding">请选择上方测试查看问题</div>';
+                    document.getElementById('customResponsesTableBody').innerHTML = '<tr><td colspan="8" class="text-center-padding">请选择上方测试查看回答</td></tr>';
+                } catch (error) {
+                    console.error('删除测试失败:', error);
+                    this.showError('删除测试失败');
+                }
+            }
+
+            async updateCustomTestAuditStatus(testId, auditStatus) {
+                const actionText = auditStatus === 'approved' ? '通过' : '驳回';
+                if (!(await this.confirmTwoStepAction(
+                    `确定要${actionText}该自定义测试吗？`,
+                    `请再次确认${actionText}该自定义测试。`
+                ))) {
+                    return;
+                }
+                try {
+                    const response = await fetch(`/api/admin/custom-tests/${testId}/audit`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`
+                        },
+                        body: JSON.stringify({ auditStatus })
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '更新审核状态失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess(`测试已${actionText}`);
+                    await this.loadCustomTests();
+                    if (this.activeCustomTestId === testId) {
+                        await this.loadCustomTestDetail();
+                    }
+                } catch (error) {
+                    console.error('更新测试审核状态失败:', error);
+                    this.showError('更新测试审核状态失败');
+                }
+            }
+
+            /**
+             * 删除回答
+             */
+            async deleteResponse(responseId) {
+                if (!(await this.confirmDelete('确定要删除此回答记录吗？'))) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/admin/custom-responses/${responseId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '删除回答失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('回答删除成功');
+                    this.loadCustomTestResponses();
+                } catch (error) {
+                    console.error('删除回答失败:', error);
+                    this.showError('删除回答失败');
+                }
+            }
+
+            async updateCustomResponseAuditStatus(responseId, auditStatus) {
+                const actionText = auditStatus === 'approved' ? '通过' : '驳回';
+                if (!(await this.confirmTwoStepAction(
+                    `确定要${actionText}该回答吗？`,
+                    `请再次确认${actionText}该回答。`
+                ))) {
+                    return;
+                }
+                try {
+                    const response = await fetch(`/api/admin/custom-responses/${responseId}/audit`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`
+                        },
+                        body: JSON.stringify({ auditStatus })
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '更新回答审核状态失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess(`回答已${actionText}`);
+                    await this.loadCustomTestResponses();
+                } catch (error) {
+                    console.error('更新回答审核状态失败:', error);
+                    this.showError('更新回答审核状态失败');
+                }
+            }
+
+            async deleteTestResult(resultId) {
+                if (!(await this.confirmDelete('确定要删除此测试结果吗？此操作不可恢复。'))) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/admin/test-results/${resultId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '删除测试结果失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('测试结果删除成功');
+                    this.loadTestResults();
+                } catch (error) {
+                    console.error('删除测试结果失败:', error);
+                    this.showError('删除测试结果失败');
+                }
+            }
+
+            async deleteContact(contactId) {
+                if (!(await this.confirmDelete('确定要删除此联系方式吗？此操作不可恢复。'))) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/admin/contacts/${contactId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '删除联系方式失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('联系方式删除成功');
+                    this.loadContacts();
+                } catch (error) {
+                    console.error('删除联系方式失败:', error);
+                    this.showError('删除联系方式失败');
+                }
+            }
+
+            async changePassword(currentPassword, newPassword) {
+                try {
+                    const response = await fetch('/api/auth/change-password', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`
+                        },
+                        body: JSON.stringify({ currentPassword, newPassword })
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return false;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '修改密码失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('密码修改成功');
+                    return true;
+                } catch (error) {
+                    console.error('修改密码失败:', error);
+                    this.showError(error.message || '修改密码失败');
+                    return false;
+                }
+            }
+
+            /**
+             * 查看回答详情
+             */
+            viewAnswer(encodedAnswers) {
+                try {
+                    const answers = JSON.parse(decodeURIComponent(encodedAnswers));
+                    const content = document.getElementById('viewAnswerContent');
+                    
+                    if (typeof answers === 'object') {
+                        const answersHtml = Object.entries(answers).map(([key, value]) => `
+                            <div class="answer-item">
+                                <div class="answer-question">问题 ${key}:</div>
+                                <div class="answer-value">${value}</div>
+                            </div>
+                        `).join('');
+                        content.innerHTML = answersHtml || '<p>无回答内容</p>';
+                    } else {
+                        content.innerHTML = `<p>${answers}</p>`;
+                    }
+                    
+                    document.getElementById('viewAnswerModal').classList.add('show');
+                } catch (error) {
+                    console.error('解析回答失败:', error);
+                    this.showError('无法显示回答详情');
+                }
+            }
+
+            /**
+             * 处理未授权访问
+             */
+            handleUnauthorized() {
+                localStorage.removeItem('adminToken');
+                alert('登录已过期，请重新登录');
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        /**
+         * 切换标签页
+         * @param {string} tabName - 标签页名称
+         * @param {Event|HTMLElement} eventOrElement - 事件对象或按钮元素
+         */
+        function switchTab(tabName, eventOrElement) {
+            // 更新标签按钮状态
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 处理传入的参数（可能是事件对象或按钮元素）
+            let targetBtn = null;
+            if (eventOrElement) {
+                if (eventOrElement.target) {
+                    // 如果是事件对象
+                    targetBtn = eventOrElement.target;
+                } else if (eventOrElement.classList) {
+                    // 如果是DOM元素
+                    targetBtn = eventOrElement;
+                }
+            }
+            
+            // 如果找到了按钮，添加active类；否则通过索引查找
+            if (targetBtn) {
+                targetBtn.classList.add('active');
+            } else {
+                // 根据tabName找到对应的按钮
+                const tabButtons = document.querySelectorAll('.admin-tab');
+                const tabIndex = ['testResults', 'contacts', 'subItemRatings', 'customQa'].indexOf(tabName);
+                if (tabIndex !== -1 && tabButtons[tabIndex]) {
+                    tabButtons[tabIndex].classList.add('active');
+                }
+            }
+
+            // 更新标签页内容
+            document.querySelectorAll('.admin-tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            const panel = document.getElementById(`${tabName}Panel`);
+            if (panel) {
+                panel.classList.add('active');
+            }
+            
+            // 更新当前标签页并加载数据
+            if (window.userDataManager) {
+                window.userDataManager.currentTab = tabName;
+                window.userDataManager.loadCurrentTabData();
+            }
+        }
+
+        /**
+         * 导出数据
+         */
+        function exportData(type) {
+            const format = confirm('选择格式:\n确定 = JSON\n取消 = CSV') ? 'json' : 'csv';
+            const token = localStorage.getItem('adminToken');
+            if (!token) {
+                window.location.href = 'admin-login.html';
+                return;
+            }
+            const exportTypeMap = {
+                'test-results': 'results',
+                'contacts': 'contacts',
+                'sub-item-ratings': 'sub-item-ratings'
+            };
+            const apiType = exportTypeMap[type] || type;
+            
+            fetch(`/api/admin/export/${apiType}?format=${format}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            }).then(response => {
+                if (response.status === 401) {
+                    if (window.userDataManager) {
+                        window.userDataManager.handleUnauthorized();
+                        return null;
+                    }
+                }
+                if (response.ok) {
+                    return response.blob();
+                }
+                throw new Error('导出失败');
+            }).then(blob => {
+                if (!blob) {
+                    return;
+                }
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${type}_${new Date().toISOString().split('T')[0]}.${format}`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            }).catch(error => {
+                alert('导出失败: ' + error.message);
+            });
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            window.userDataManager = new UserDataManager();
+
+            const tabsContainer = document.querySelector('.admin-tabs');
+            if (tabsContainer) {
+                tabsContainer.addEventListener('click', (event) => {
+                    const tabButton = event.target.closest('.admin-tab');
+                    if (!tabButton) {
+                        return;
+                    }
+                    const tabName = tabButton.dataset.tab;
+                    if (!tabName) {
+                        return;
+                    }
+                    switchTab(tabName, tabButton);
+                });
+            }
+
+            // 绑定编辑测试表单提交事件
+            document.getElementById('editTestForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                window.userDataManager.saveCustomTest();
+            });
+
+            const changePasswordForm = document.getElementById('changePasswordForm');
+            if (changePasswordForm) {
+                changePasswordForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const currentPassword = document.getElementById('currentPassword').value.trim();
+                    const newPassword = document.getElementById('newPassword').value.trim();
+                    const confirmPassword = document.getElementById('confirmPassword').value.trim();
+
+                    if (!currentPassword || !newPassword) {
+                        window.userDataManager.showError('请输入完整的密码信息');
+                        return;
+                    }
+                    if (newPassword !== confirmPassword) {
+                        window.userDataManager.showError('两次输入的新密码不一致');
+                        return;
+                    }
+
+                    const success = await window.userDataManager.changePassword(currentPassword, newPassword);
+                    if (success) {
+                        changePasswordForm.reset();
+                        hideChangePasswordModal();
+                    }
+                });
+            }
+            
+            // 显示管理员用户名
+            const token = localStorage.getItem('adminToken');
+            if (token) {
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    const userNameElement = document.getElementById('adminUserName');
+                    if (userNameElement && payload.username) {
+                        userNameElement.textContent = payload.username;
+                    }
+                } catch (e) {
+                    console.error('解析Token失败:', e);
+                }
+            }
+        });
+        
+        /**
+         * 退出登录
+         */
+        function confirmAdminAction(message) {
+            if (window.loadingManager && typeof window.loadingManager.showConfirm === 'function') {
+                return window.loadingManager.showConfirm(message);
+            }
+            return Promise.resolve(window.confirm(message));
+        }
+
+        async function logout() {
+            if (!(await confirmAdminAction('确定要退出登录吗？'))) {
+                return;
+            }
+            if (!(await confirmAdminAction('请再次确认退出登录。'))) {
+                return;
+            }
+            localStorage.removeItem('adminToken');
+            window.location.href = 'admin-login.html';
+        }
+
+        function showChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.add('show');
+        }
+
+        function hideChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.remove('show');
+        }
+
+        // 全局函数：隐藏编辑测试模态框
+        function hideEditTestModal() {
+            document.getElementById('editTestModal').classList.remove('show');
+        }
+
+        // 全局函数：隐藏回答详情模态框
+        function hideViewAnswerModal() {
+            document.getElementById('viewAnswerModal').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

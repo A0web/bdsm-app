@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>题库管理 - BDSM测试系统</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin-styles.css">
+</head>
+<body>
+    <div class="adult-warning-banner">🔞 18+ 成人内容警示：本系统包含成人向测试内容，仅限18岁及以上成年人使用。</div>
+    <div class="admin-questions">
+        <!-- 头部导航 -->
+        <header class="admin-header">
+            <div class="admin-header-content">
+                <div class="admin-nav">
+                    <a href="admin-dashboard.html" class="admin-back-btn">← 返回仪表板</a>
+                    <h1 class="admin-title">题库管理</h1>
+                </div>
+                <div class="admin-user-info">
+                    <span class="admin-user-name" id="adminUserName">管理员</span>
+                    <button class="admin-logout-btn" onclick="logout()">退出登录</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容 -->
+        <main class="admin-main">
+            <!-- 工具栏 -->
+            <div class="admin-toolbar">
+                <div class="admin-search-group">
+                    <input type="text" class="admin-search-input" id="searchInput" placeholder="搜索题目内容...">
+                    <select class="admin-filter-select" id="categoryFilter" aria-label="按分类筛选" title="选择题目分类进行筛选">
+                        <option value="">所有分类</option>
+                        <option value="束缚">束缚</option>
+                        <option value="调教">调教</option>
+                        <option value="支配">支配</option>
+                        <option value="服从">服从</option>
+                        <option value="疼痛">疼痛</option>
+                        <option value="羞辱">羞辱</option>
+                        <option value="其他">其他</option>
+                    </select>
+                    <select class="admin-filter-select" id="difficultyFilter" aria-label="按难度筛选" title="选择题目难度进行筛选">
+                        <option value="">所有难度</option>
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                    </select>
+                </div>
+                <button class="admin-add-btn" type="button" id="addQuestionBtn">+ 添加题目</button>
+                <button class="admin-add-btn" type="button" id="showImportBtn">导入题库</button>
+            </div>
+
+            <!-- 题目列表 -->
+            <div class="admin-questions-container">
+                <div class="admin-table-wrapper">
+                    <table class="admin-questions-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>题目内容</th>
+                                <th>分类</th>
+                                <th>难度</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="questionsTableBody">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="admin-loading">
+                                        <div class="admin-loading-spinner"></div>
+                                        <p>正在加载题目数据...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="admin-pagination" id="pagination">
+                    <!-- 分页按钮将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加/编辑题目模态框 -->
+    <div class="admin-modal" id="questionModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title" id="modalTitle">添加题目</h3>
+                <button class="admin-modal-close" id="questionModalCloseBtn" type="button">&times;</button>
+            </div>
+            
+            <form id="questionForm">
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="questionText">题目内容 *</label>
+                    <textarea class="admin-form-textarea" id="questionText" name="question_text" required 
+                              placeholder="请输入题目内容..."></textarea>
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="questionCategory">瓶子类别 *</label>
+                    <select class="admin-form-select" id="questionCategory" name="category" required aria-label="选择瓶子类别" title="选择题目的瓶子类别">
+                        <option value="">请选择瓶子类别</option>
+                        <!-- 动态加载瓶子类别 -->
+                    </select>
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="questionDifficulty">难度 *</label>
+                    <select class="admin-form-select" id="questionDifficulty" name="difficulty" required aria-label="选择题目难度" title="选择题目的难度等级">
+                        <option value="">请选择难度</option>
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                    </select>
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="questionTags">标签</label>
+                    <input type="text" class="admin-form-input" id="questionTags" name="tags" 
+                           placeholder="请输入标签，多个标签用逗号分隔">
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="button" class="admin-form-btn secondary" id="questionModalCancelBtn">取消</button>
+                    <button type="submit" class="admin-form-btn primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="admin-modal" id="importModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">导入题库</h3>
+                <button class="admin-modal-close" id="importModalCloseBtn" type="button">&times;</button>
+            </div>
+            <form id="importForm">
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="importSources">来源网址 *</label>
+                    <textarea class="admin-form-textarea" id="importSources" rows="5" placeholder="每行一个URL"></textarea>
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="importCategorySelect">导入到类别 *</label>
+                    <select class="admin-form-select" id="importCategorySelect" aria-label="选择瓶子类别">
+                        <option value="">请选择瓶子类别</option>
+                    </select>
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="importCategoryName">或新建类别</label>
+                    <input type="text" class="admin-form-input" id="importCategoryName" placeholder="留空则使用已选择类别">
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="importTags">标签</label>
+                    <input type="text" class="admin-form-input" id="importTags" placeholder="多个标签用逗号分隔">
+                </div>
+                <div class="admin-form-group">
+                    <div class="admin-form-hint" id="importStatusText"></div>
+                </div>
+                <div class="admin-form-actions">
+                    <button type="button" class="admin-form-btn secondary" id="importModalCancelBtn">取消</button>
+                    <button type="submit" class="admin-form-btn primary">开始导入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        /**
+         * 题库管理功能
+         */
+        class QuestionManager {
+            constructor() {
+                this.token = localStorage.getItem('adminToken');
+                this.currentPage = 1;
+                this.pageSize = 10;
+                this.totalPages = 1;
+                this.currentQuestionId = null;
+                this.searchTimeout = null;
+                this.categories = [];
+                this.categoryMap = new Map();
+                this.pendingDeleteQuestionIds = new Set();
+
+                this.checkAuthentication();
+                this.initializeEventListeners();
+                this.loadCategories();
+                this.loadQuestions();
+            }
+
+            async getErrorMessage(response, fallback) {
+                try {
+                    const errorData = await response.json();
+                    return errorData?.error?.message || errorData?.message || fallback;
+                } catch (error) {
+                    return fallback;
+                }
+            }
+
+            encodeQuestionPayload(question) {
+                try {
+                    return encodeURIComponent(JSON.stringify({
+                        id: String(question?.id || ''),
+                        question_text: typeof question?.question_text === 'string'
+                            ? question.question_text
+                            : JSON.stringify(question?.question_text || ''),
+                        category: question?.category || '',
+                        difficulty: question?.difficulty || 'medium',
+                        tags: question?.tags || ''
+                    }));
+                } catch (error) {
+                    return '';
+                }
+            }
+
+            decodeQuestionPayload(payload) {
+                if (!payload) {
+                    return null;
+                }
+                try {
+                    const parsed = JSON.parse(decodeURIComponent(payload));
+                    if (!parsed || typeof parsed !== 'object') {
+                        return null;
+                    }
+                    return parsed;
+                } catch (error) {
+                    return null;
+                }
+            }
+
+            getQuestionTextForInput(value) {
+                if (typeof value === 'string') {
+                    return value;
+                }
+                if (value && typeof value === 'object' && !Array.isArray(value)) {
+                    return value['zh-CN'] || value['zh-TW'] || value['en-US'] || value['ja-JP'] || '';
+                }
+                return '';
+            }
+
+            applyQuestionToForm(questionId, question) {
+                this.currentQuestionId = questionId;
+                document.getElementById('modalTitle').textContent = '编辑题目';
+                document.getElementById('questionText').value = this.getQuestionTextForInput(question?.question_text);
+                document.getElementById('questionCategory').value = question?.category || '';
+                document.getElementById('questionDifficulty').value = question?.difficulty || 'medium';
+                document.getElementById('questionTags').value = question?.tags || '';
+                document.getElementById('questionModal').classList.add('show');
+            }
+
+            /**
+             * 检查管理员身份验证
+             */
+            checkAuthentication() {
+                if (!this.token) {
+                    window.location.href = 'admin-login.html';
+                    return;
+                }
+            }
+
+            /**
+             * 初始化事件监听器
+             */
+            initializeEventListeners() {
+                // 搜索输入
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    clearTimeout(this.searchTimeout);
+                    this.searchTimeout = setTimeout(() => {
+                        this.currentPage = 1;
+                        this.loadQuestions();
+                    }, 500);
+                });
+
+                // 分类筛选
+                document.getElementById('categoryFilter').addEventListener('change', () => {
+                    this.currentPage = 1;
+                    this.loadQuestions();
+                });
+
+                // 难度筛选
+                document.getElementById('difficultyFilter').addEventListener('change', () => {
+                    this.currentPage = 1;
+                    this.loadQuestions();
+                });
+
+                // 表单提交
+                document.getElementById('questionForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveQuestion();
+                });
+
+                const addQuestionBtn = document.getElementById('addQuestionBtn');
+                if (addQuestionBtn) {
+                    addQuestionBtn.addEventListener('click', () => this.showAddQuestionModal());
+                }
+
+                const showImportBtn = document.getElementById('showImportBtn');
+                if (showImportBtn) {
+                    showImportBtn.addEventListener('click', () => this.showImportModal());
+                }
+
+                const questionModalCloseBtn = document.getElementById('questionModalCloseBtn');
+                if (questionModalCloseBtn) {
+                    questionModalCloseBtn.addEventListener('click', () => this.hideQuestionModal());
+                }
+
+                const questionModalCancelBtn = document.getElementById('questionModalCancelBtn');
+                if (questionModalCancelBtn) {
+                    questionModalCancelBtn.addEventListener('click', () => this.hideQuestionModal());
+                }
+
+                const importModalCloseBtn = document.getElementById('importModalCloseBtn');
+                if (importModalCloseBtn) {
+                    importModalCloseBtn.addEventListener('click', () => this.hideImportModal());
+                }
+
+                const importModalCancelBtn = document.getElementById('importModalCancelBtn');
+                if (importModalCancelBtn) {
+                    importModalCancelBtn.addEventListener('click', () => this.hideImportModal());
+                }
+
+                const importForm = document.getElementById('importForm');
+                if (importForm) {
+                    importForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.importQuestions();
+                    });
+                }
+
+                const paginationContainer = document.getElementById('pagination');
+                paginationContainer.addEventListener('click', (event) => {
+                    const targetButton = event.target.closest('.admin-pagination-btn');
+                    if (!targetButton || targetButton.disabled) {
+                        return;
+                    }
+                    const page = Number(targetButton.dataset.page);
+                    if (!Number.isFinite(page)) {
+                        return;
+                    }
+                    this.goToPage(page);
+                });
+
+                const questionsTableBody = document.getElementById('questionsTableBody');
+                questionsTableBody.addEventListener('click', async (event) => {
+                    const actionButton = event.target.closest('button[data-action]');
+                    if (!actionButton) {
+                        return;
+                    }
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const { action, questionId, questionPayload } = actionButton.dataset;
+                    if (!questionId) {
+                        return;
+                    }
+                    if (action === 'edit') {
+                        this.editQuestion(questionId, this.decodeQuestionPayload(questionPayload));
+                    }
+                    if (action === 'delete-question' || action === 'delete') {
+                        await this.deleteQuestion(questionId);
+                    }
+                });
+            }
+
+            /**
+             * 加载瓶子类别
+             */
+            async loadCategories() {
+                try {
+                    const response = await fetch('/api/admin/categories', {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            console.error('Token 无效或已过期，请重新登录');
+                            localStorage.removeItem('adminToken');
+                            window.location.href = 'admin-login.html';
+                            return;
+                        }
+                        const message = await this.getErrorMessage(response, '加载瓶子类别失败');
+                        throw new Error(message);
+                    }
+
+                    const result = await response.json();
+                    this.categories = result.data?.categories || [];
+                    this.categoryMap = new Map(this.categories.map(category => [category.id, category.name]));
+                    this.renderCategoryOptions(this.categories);
+
+                } catch (error) {
+                    console.error('加载瓶子类别失败:', error);
+                    this.showError('加载瓶子类别失败');
+                }
+            }
+
+            /**
+             * 渲染瓶子类别选项
+             */
+            renderCategoryOptions(categories) {
+                const categorySelect = document.getElementById('questionCategory');
+                const categoryFilter = document.getElementById('categoryFilter');
+                const importCategorySelect = document.getElementById('importCategorySelect');
+                
+                // 清空现有选项（保留默认选项）
+                categorySelect.innerHTML = '<option value="">请选择瓶子类别</option>';
+                categoryFilter.innerHTML = '<option value="">所有分类</option>';
+                if (importCategorySelect) {
+                    importCategorySelect.innerHTML = '<option value="">请选择瓶子类别</option>';
+                }
+                
+                categories.forEach(category => {
+                    const option1 = document.createElement('option');
+                    option1.value = category.id;
+                    option1.textContent = category.name;
+                    categorySelect.appendChild(option1);
+                    
+                    const option2 = document.createElement('option');
+                    option2.value = category.id;
+                    option2.textContent = category.name;
+                    categoryFilter.appendChild(option2);
+
+                    if (importCategorySelect) {
+                        const option3 = document.createElement('option');
+                        option3.value = category.id;
+                        option3.textContent = category.name;
+                        importCategorySelect.appendChild(option3);
+                    }
+                });
+            }
+
+            /**
+             * 加载题目列表
+             */
+            async loadQuestions() {
+                try {
+                    const searchText = document.getElementById('searchInput').value;
+                    const category = document.getElementById('categoryFilter').value;
+                    const difficulty = document.getElementById('difficultyFilter').value;
+
+                    const params = new URLSearchParams({
+                        page: this.currentPage,
+                        limit: this.pageSize
+                    });
+
+                    if (searchText) params.append('search', searchText);
+                    if (category) params.append('category', category);
+                    if (difficulty) params.append('difficulty', difficulty);
+
+                    const response = await fetch(`/api/admin/questions?${params}`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            console.error('Token 无效或已过期，请重新登录');
+                            localStorage.removeItem('adminToken');
+                            window.location.href = 'admin-login.html';
+                            return;
+                        }
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (!result.success) {
+                        throw new Error(result.message || '获取题目失败');
+                    }
+                    
+                    this.renderQuestions(result.data?.items || []);
+                    this.renderPagination(result.data?.pagination);
+
+                } catch (error) {
+                    console.error('加载题目失败:', error);
+                    this.showError('加载题目失败');
+                }
+            }
+
+            /**
+             * 渲染题目列表
+             */
+            renderQuestions(questions) {
+                const tbody = document.getElementById('questionsTableBody');
+                
+                if (!questions || questions.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center-padding">
+                                暂无题目数据
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                const questionsHTML = questions.map(question => {
+                    const date = new Date(question.created_at);
+                    const dateStr = date.toLocaleDateString('zh-CN');
+                    const categoryName = this.categoryMap.get(question.category) || question.category || '未分类';
+                    const questionPayload = this.encodeQuestionPayload(question);
+                    
+                    return `
+                        <tr>
+                            <td>${question.id}</td>
+                            <td>
+                                <div class="admin-question-text" title="${question.question_text}">
+                                    ${question.question_text}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="admin-question-category">${categoryName}</span>
+                            </td>
+                            <td>
+                                <span class="admin-question-difficulty ${question.difficulty}">
+                                    ${this.getDifficultyText(question.difficulty)}
+                                </span>
+                            </td>
+                            <td>${dateStr}</td>
+                            <td>
+                                <div class="admin-question-actions">
+                                    <button class="admin-action-btn edit" type="button" data-action="edit" data-question-id="${String(question.id).replace(/"/g, '&quot;')}" data-question-payload="${questionPayload}">
+                                        编辑
+                                    </button>
+                                    <button class="admin-action-btn delete" type="button" data-action="delete-question" data-question-id="${String(question.id).replace(/"/g, '&quot;')}">
+                                        删除
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = questionsHTML;
+            }
+
+            /**
+             * 渲染分页
+             */
+            renderPagination(pagination) {
+                const paginationContainer = document.getElementById('pagination');
+                this.totalPages = pagination.totalPages;
+                // API返回的是 page，但前端使用 currentPage
+                this.currentPage = pagination.currentPage || pagination.page || 1;
+
+                if (this.totalPages <= 1) {
+                    paginationContainer.innerHTML = '';
+                    return;
+                }
+
+                let paginationHTML = `
+                    <button class="admin-pagination-btn" ${this.currentPage === 1 ? 'disabled' : ''} 
+                            data-page="${this.currentPage - 1}">
+                        上一页
+                    </button>
+                `;
+
+                // 页码按钮
+                const startPage = Math.max(1, this.currentPage - 2);
+                const endPage = Math.min(this.totalPages, this.currentPage + 2);
+
+                for (let i = startPage; i <= endPage; i++) {
+                    paginationHTML += `
+                        <button class="admin-pagination-btn ${i === this.currentPage ? 'active' : ''}" 
+                                data-page="${i}">
+                            ${i}
+                        </button>
+                    `;
+                }
+
+                paginationHTML += `
+                    <button class="admin-pagination-btn" ${this.currentPage === this.totalPages ? 'disabled' : ''} 
+                            data-page="${this.currentPage + 1}">
+                        下一页
+                    </button>
+                    <span class="admin-pagination-info">
+                        第 ${this.currentPage} 页，共 ${this.totalPages} 页
+                    </span>
+                `;
+
+                paginationContainer.innerHTML = paginationHTML;
+            }
+
+            /**
+             * 跳转到指定页面
+             */
+            goToPage(page) {
+                if (page >= 1 && page <= this.totalPages) {
+                    this.currentPage = page;
+                    this.loadQuestions();
+                }
+            }
+
+            /**
+             * 获取难度文本
+             */
+            getDifficultyText(difficulty) {
+                const difficultyMap = {
+                    'easy': '简单',
+                    'medium': '中等',
+                    'hard': '困难'
+                };
+                return difficultyMap[difficulty] || difficulty;
+            }
+
+            /**
+             * 显示添加题目模态框
+             */
+            showAddQuestionModal() {
+                this.currentQuestionId = null;
+                document.getElementById('modalTitle').textContent = '添加题目';
+                document.getElementById('questionForm').reset();
+                document.getElementById('questionModal').classList.add('show');
+            }
+
+            /**
+             * 编辑题目
+             */
+            async editQuestion(questionId, preloadedQuestion = null) {
+                try {
+                    if (preloadedQuestion) {
+                        this.applyQuestionToForm(questionId, preloadedQuestion);
+                        return;
+                    }
+                    const response = await fetch(`/api/admin/questions?search=${questionId}`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to load question');
+                    }
+
+                    const result = await response.json();
+                    const questionList = result.data?.items || result.data?.questions || [];
+                    const normalizedTargetId = String(questionId || '').trim().toLowerCase();
+                    const question = questionList.find((q) => String(q.id || '').trim().toLowerCase() === normalizedTargetId)
+                        || questionList[0];
+                    
+                    if (!question) {
+                        throw new Error('Question not found');
+                    }
+
+                    this.applyQuestionToForm(questionId, question);
+
+                } catch (error) {
+                    console.error('加载题目详情失败:', error);
+                    this.showError('加载题目详情失败');
+                }
+            }
+
+            /**
+             * 删除题目
+             */
+            async deleteQuestion(questionId) {
+                const normalizedQuestionId = String(questionId || '').trim();
+                if (!normalizedQuestionId || this.pendingDeleteQuestionIds.has(normalizedQuestionId)) {
+                    return;
+                }
+                if (!(await this.confirmDelete('确定要删除这个题目吗？此操作不可恢复。'))) {
+                    return;
+                }
+                this.pendingDeleteQuestionIds.add(normalizedQuestionId);
+
+                try {
+                    const response = await fetch(`/api/admin/questions/${normalizedQuestionId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '删除题目失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('题目删除成功');
+                    this.loadQuestions();
+
+                } catch (error) {
+                    console.error('删除题目失败:', error);
+                    this.showError('删除题目失败');
+                } finally {
+                    this.pendingDeleteQuestionIds.delete(normalizedQuestionId);
+                }
+            }
+
+            /**
+             * 保存题目
+             */
+            async saveQuestion() {
+                try {
+                    const formData = new FormData(document.getElementById('questionForm'));
+                    const questionData = {
+                        question_text: formData.get('question_text'),
+                        category: formData.get('category'),
+                        difficulty: formData.get('difficulty'),
+                        tags: formData.get('tags') || ''
+                    };
+
+                    const url = this.currentQuestionId 
+                        ? `/api/admin/questions/${this.currentQuestionId}`
+                        : '/api/admin/questions';
+                    
+                    const method = this.currentQuestionId ? 'PUT' : 'POST';
+
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`
+                        },
+                        body: JSON.stringify(questionData)
+                    });
+
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '保存题目失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess(this.currentQuestionId ? '题目更新成功' : '题目添加成功');
+                    this.hideQuestionModal();
+                    this.loadQuestions();
+
+                } catch (error) {
+                    console.error('保存题目失败:', error);
+                    this.showError('保存题目失败: ' + error.message);
+                }
+            }
+
+            /**
+             * 隐藏题目模态框
+             */
+            hideQuestionModal() {
+                document.getElementById('questionModal').classList.remove('show');
+            }
+
+            showImportModal() {
+                const statusText = document.getElementById('importStatusText');
+                if (statusText) {
+                    statusText.textContent = '';
+                }
+                document.getElementById('importSources').value = '';
+                document.getElementById('importCategoryName').value = '';
+                document.getElementById('importTags').value = '';
+                document.getElementById('importCategorySelect').value = '';
+                document.getElementById('importModal').classList.add('show');
+            }
+
+            hideImportModal() {
+                document.getElementById('importModal').classList.remove('show');
+            }
+
+            getImportSources() {
+                const raw = document.getElementById('importSources').value || '';
+                return raw.split('\n').map((line) => line.trim()).filter(Boolean);
+            }
+
+            async importQuestions() {
+                const statusText = document.getElementById('importStatusText');
+                const sources = this.getImportSources();
+                const categoryId = document.getElementById('importCategorySelect').value;
+                const categoryName = document.getElementById('importCategoryName').value.trim();
+                const tags = document.getElementById('importTags').value.trim();
+
+                if (sources.length === 0) {
+                    this.showError('请输入至少一个导入来源');
+                    return;
+                }
+                if (!categoryId && !categoryName) {
+                    this.showError('请选择或输入一个类别');
+                    return;
+                }
+
+                if (statusText) {
+                    statusText.textContent = '正在导入，请稍候...';
+                }
+
+                try {
+                    const response = await fetch('/api/admin/questions/import', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`
+                        },
+                        body: JSON.stringify({
+                            sources,
+                            categoryId: categoryId || undefined,
+                            categoryName: categoryName || undefined,
+                            tags: tags || ''
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '导入失败');
+                        throw new Error(message);
+                    }
+
+                    const result = await response.json();
+                    const summary = result?.data?.sources || [];
+                    const added = result?.data?.added || 0;
+                    if (statusText) {
+                        const detail = summary.map(item => `${item.host}: ${item.added}/${item.total}`).join('，');
+                        statusText.textContent = `导入完成，新增 ${added} 题。${detail}`;
+                    }
+                    this.showSuccess('导入完成');
+                    this.loadCategories();
+                    this.loadQuestions();
+                } catch (error) {
+                    if (statusText) {
+                        statusText.textContent = `导入失败：${error.message}`;
+                    }
+                    this.showError('导入失败: ' + error.message);
+                }
+            }
+
+            /**
+             * 显示成功消息
+             */
+            showSuccess(message) {
+                alert(message); // 简单实现，可以替换为更好的通知组件
+            }
+
+            /**
+             * 获取错误消息
+             */
+            async getErrorMessage(response, fallback) {
+                try {
+                    const errorData = await response.json();
+                    return errorData?.message || errorData?.error?.message || fallback;
+                } catch (error) {
+                    return fallback;
+                }
+            }
+
+            async requestDeleteConfirmation(message) {
+                if (window.loadingManager && typeof window.loadingManager.showConfirm === 'function') {
+                    return window.loadingManager.showConfirm(message);
+                }
+                return Promise.resolve(window.confirm(message));
+            }
+
+            async confirmDelete(message) {
+                if (!(await this.requestDeleteConfirmation(message))) {
+                    return false;
+                }
+                return this.requestDeleteConfirmation('请再次确认删除，删除后将无法恢复。');
+            }
+
+            /**
+             * 显示错误消息
+             */
+            showError(message) {
+                alert(message); // 简单实现，可以替换为更好的通知组件
+            }
+
+            /**
+             * 处理未授权访问
+             */
+            handleUnauthorized() {
+                localStorage.removeItem('adminToken');
+                alert('登录已过期，请重新登录');
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        // 全局函数
+        function showAddQuestionModal() {
+            window.questionManager.showAddQuestionModal();
+        }
+
+        function hideQuestionModal() {
+            window.questionManager.hideQuestionModal();
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            window.questionManager = new QuestionManager();
+            
+            // 显示管理员用户名
+            const token = localStorage.getItem('adminToken');
+            if (token) {
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    const userNameElement = document.getElementById('adminUserName');
+                    if (userNameElement && payload.username) {
+                        userNameElement.textContent = payload.username;
+                    }
+                } catch (e) {
+                    console.error('解析Token失败:', e);
+                }
+            }
+        });
+        
+        /**
+         * 退出登录
+         */
+        function confirmAdminAction(message) {
+            if (window.loadingManager && typeof window.loadingManager.showConfirm === 'function') {
+                return window.loadingManager.showConfirm(message);
+            }
+            return Promise.resolve(window.confirm(message));
+        }
+
+        async function logout() {
+            if (!(await confirmAdminAction('确定要退出登录吗？'))) {
+                return;
+            }
+            if (!(await confirmAdminAction('请再次确认退出登录。'))) {
+                return;
+            }
+            localStorage.removeItem('adminToken');
+            window.location.href = 'admin-login.html';
+        }
+    </script>
+</body>
+</html>

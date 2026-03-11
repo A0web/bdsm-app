@@ -1,0 +1,965 @@
+/* 瓶子管理页面样式 */
+.admin-bottles {
+    min-height: 100vh;
+    background: #f5f7fa;
+    color: #333;
+}
+
+.admin-header {
+    background: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.admin-header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+}
+
+.admin-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.admin-back-btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.3s ease;
+}
+
+.admin-back-btn:hover {
+    background: #5a67d8;
+}
+
+.admin-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+}
+
+.admin-user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.admin-user-name {
+    color: #333;
+    font-weight: 500;
+}
+
+.admin-logout-btn {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s ease;
+}
+
+.admin-logout-btn:hover {
+    background: #ff5252;
+}
+
+.admin-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.admin-tabs {
+    display: flex;
+    background: white;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.admin-tab {
+    flex: 1;
+    padding: 15px 20px;
+    background: #f8f9fa;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    color: #666;
+    transition: all 0.3s ease;
+}
+
+.admin-tab.active {
+    background: white;
+    color: #667eea;
+    border-bottom: 3px solid #667eea;
+}
+
+.admin-tab-content {
+    background: white;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    min-height: 500px;
+}
+
+.admin-tab-panel {
+    display: none;
+    padding: 20px;
+}
+
+.admin-tab-panel.active {
+    display: block;
+}
+
+.admin-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-search-input {
+    padding: 10px 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    width: 300px;
+    transition: border-color 0.3s ease;
+}
+
+.admin-search-input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.admin-add-btn {
+    background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 0.2s ease;
+}
+
+.admin-add-btn:hover {
+    transform: translateY(-1px);
+}
+
+.admin-categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.admin-category-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+    background: #fafafa;
+}
+
+.admin-category-card:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+.admin-category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.admin-category-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+}
+
+.admin-category-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-action-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: transform 0.2s ease;
+}
+
+.admin-action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.admin-action-btn.edit {
+    background: #2196f3;
+    color: white;
+}
+
+.admin-action-btn.delete {
+    background: #f44336;
+    color: white;
+}
+
+.admin-action-btn.manage {
+    background: #ff9800;
+    color: white;
+}
+
+.admin-category-description {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.admin-category-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 15px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 14px;
+    color: #666;
+}
+
+.admin-sub-items-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.admin-sub-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.admin-sub-item:last-child {
+    border-bottom: none;
+}
+
+.admin-sub-item-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.admin-sub-item-description {
+    color: #666;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* 模态框样式 */
+.admin-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.admin-modal.show {
+    display: flex;
+}
+
+.admin-modal-content {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.admin-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.admin-modal-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+}
+
+.admin-modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #999;
+}
+
+.admin-form-group {
+    margin-bottom: 20px;
+}
+
+.admin-form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+}
+
+.admin-form-input,
+.admin-form-textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+    box-sizing: border-box;
+}
+
+.admin-form-input:focus,
+.admin-form-textarea:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.admin-form-textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* 颜色选择器样式 */
+.color-picker-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.admin-color-picker {
+    width: 60px;
+    height: 40px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 2px;
+    background: white;
+}
+
+.admin-color-picker::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.admin-color-picker::-webkit-color-swatch {
+    border: none;
+    border-radius: 6px;
+}
+
+.color-value {
+    font-family: monospace;
+    font-size: 14px;
+    color: #666;
+    background: #f8f9fa;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.admin-form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 30px;
+}
+
+.admin-form-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 0.2s ease;
+}
+
+.admin-form-btn.primary {
+    background: #667eea;
+    color: white;
+}
+
+.admin-form-btn.secondary {
+    background: #e2e8f0;
+    color: #333;
+}
+
+.admin-form-btn:hover {
+    transform: translateY(-1px);
+}
+
+.admin-loading {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+.admin-loading-spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #667eea;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .admin-categories-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-toolbar {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+
+    .admin-search-input {
+        width: 100%;
+    }
+
+    .admin-modal-content {
+        padding: 20px;
+        margin: 20px;
+    }
+}
+
+/* 题库管理页面样式 */
+.admin-questions {
+    min-height: 100vh;
+    background: #f5f7fa;
+    color: #333;
+}
+
+.admin-questions .admin-header {
+    background: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.admin-questions .admin-header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+}
+
+.admin-questions .admin-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.admin-questions .admin-back-btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.3s ease;
+}
+
+.admin-questions .admin-back-btn:hover {
+    background: #5a67d8;
+}
+
+.admin-questions .admin-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+}
+
+.admin-questions .admin-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.admin-questions .admin-toolbar {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.admin-search-group {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    min-width: 300px;
+}
+
+.admin-search-input-wide {
+    flex: 1;
+    padding: 10px 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.admin-search-input-wide:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.admin-filter-select {
+    padding: 10px 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    cursor: pointer;
+}
+
+.admin-questions .admin-add-btn {
+    background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 0.2s ease;
+}
+
+.admin-questions .admin-add-btn:hover {
+    transform: translateY(-1px);
+}
+
+.admin-questions-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.admin-questions-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-questions-table th,
+.admin-questions-table td {
+    padding: 16px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+    color: #2c3e50;
+}
+
+.admin-questions-table th {
+    background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+    font-weight: 600;
+    color: #2c3e50;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border-bottom: 2px solid #e9ecef;
+}
+
+.admin-questions-table tr:hover {
+    background: linear-gradient(90deg, #f8f9fa 0%, #ffffff 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s ease;
+}
+
+.admin-question-text {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #2c3e50;
+    font-weight: 500;
+    line-height: 1.4;
+    padding: 2px 0;
+}
+
+.admin-question-category {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.admin-question-difficulty {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.admin-question-difficulty.easy {
+    background: #e8f5e8;
+    color: #2e7d32;
+}
+
+.admin-question-difficulty.medium {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.admin-question-difficulty.hard {
+    background: #ffebee;
+    color: #d32f2f;
+}
+
+.admin-question-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-questions .admin-action-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: transform 0.2s ease;
+}
+
+.admin-questions .admin-action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.admin-questions .admin-action-btn.edit {
+    background: #2196f3;
+    color: white;
+}
+
+.admin-questions .admin-action-btn.delete {
+    background: #f44336;
+    color: white;
+}
+
+.admin-pagination {
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-pagination-btn {
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.admin-pagination-btn:hover:not(:disabled) {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.admin-pagination-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.admin-pagination-btn.active {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.admin-pagination-info {
+    color: #666;
+    font-size: 14px;
+}
+
+.admin-questions .admin-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.admin-questions .admin-modal.show {
+    display: flex;
+}
+
+.admin-questions .admin-modal-content {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.admin-questions .admin-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.admin-questions .admin-modal-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+}
+
+.admin-questions .admin-modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #999;
+}
+
+.admin-questions .admin-form-group {
+    margin-bottom: 20px;
+}
+
+.admin-questions .admin-form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+}
+
+.admin-questions .admin-form-input,
+.admin-questions .admin-form-textarea,
+.admin-questions .admin-form-select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+    box-sizing: border-box;
+}
+
+.admin-questions .admin-form-input:focus,
+.admin-questions .admin-form-textarea:focus,
+.admin-questions .admin-form-select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.admin-questions .admin-form-textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.admin-questions .admin-form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 30px;
+}
+
+.admin-questions .admin-form-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: transform 0.2s ease;
+}
+
+.admin-questions .admin-form-btn.primary {
+    background: #667eea;
+    color: white;
+}
+
+.admin-questions .admin-form-btn.secondary {
+    background: #e2e8f0;
+    color: #333;
+}
+
+.admin-questions .admin-form-btn:hover {
+    transform: translateY(-1px);
+}
+
+.admin-questions .admin-loading {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+.admin-questions .admin-loading-spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #667eea;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+/* 响应式设计 - 题库管理 */
+.admin-questions .admin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.admin-search-group {
+    min-width: auto;
+}
+
+.admin-questions-table {
+    font-size: 12px;
+}
+
+.admin-questions-table th,
+.admin-questions-table td {
+    padding: 10px 8px;
+}
+
+.admin-question-text {
+    max-width: 150px;
+}
+
+.admin-questions .admin-modal-content {
+    padding: 20px;
+    margin: 20px;
+}
+
+/* 针对特定元素的样式 - 用于替换内联样式 */
+.grid-span-full-center {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
+
+.text-center-padding {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
+
+.text-center-color {
+    text-align: center;
+    color: #999;
+}
+
+/* 动态颜色类 - 样式将在JavaScript中动态设置 */
+.dynamic-color {
+    /* 占位符样式，会被JavaScript覆盖 */
+    color: inherit;
+}
+
+/* 专业级表格增强样式 */
+.admin-questions-container {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border: 1px solid #e9ecef;
+}
+
+/* 表格滚动优化 */
+.admin-table-wrapper {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+    position: relative;
+}
+
+/* 表格头部精确定位 */
+.admin-questions-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+}
+
+/* 空状态优化 */
+.text-center-padding {
+    padding: 40px 20px;
+    text-align: center;
+    color: #6c757d;
+    font-size: 16px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+    .admin-questions-table th,
+    .admin-questions-table td {
+        padding: 12px 10px;
+        font-size: 14px;
+    }
+    
+    .admin-question-text {
+        max-width: 200px;
+    }
+}

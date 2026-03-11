@@ -1,0 +1,17 @@
+[
+  {
+    "url": "file:///server/data/bdsm_questions_multilang.json",
+    "categoryName": "BDSM倾向测试 (多语言)",
+    "tags": "zyuxian,standard,multilang"
+  },
+  {
+    "url": "file:///server/data/professional_bdsm_questions.json",
+    "categoryName": "专业BDSM深度测试",
+    "tags": "professional,depth,multilang"
+  },
+  {
+    "url": "http://www.zyuxian.com/bdsmtest/",
+    "categoryName": "BDSM倾向测试 (Web)",
+    "tags": "zyuxian,web"
+  }
+]

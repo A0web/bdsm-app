@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDSM 喜好测试 - Liam</title>
+    <meta name="description" content="由 Liam 制作的 BDSM 喜好测试平台，通过科学的问卷评估你的SM、SP、Bondage等各项偏好指数">
+    <meta name="author" content="Liam">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fonts (Optional: Removed to avoid offline errors) -->
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet"> -->
+    <script src="lib/html2canvas.min.js"></script>
+    <script src="lib/qrcode.min.js"></script>
+    <!-- XSS 防护工具 -->
+    <script src="js/utils/dom-security.js"></script>
+    <!-- 性能优化工具 -->
+    <script src="js/utils/performance-optimizer.js"></script>
+    <!-- 加载状态管理 -->
+    <script src="js/utils/loading-manager.js"></script>
+    <script src="i18n.js"></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="adult-warning-banner" data-i18n="adult_content_warning">🔞 18+ 成人内容警示：本网站内容仅供18岁及以上成年人使用，请理性对待测试结果。</div>
+    <!-- 主导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h1 data-i18n="bdsm_test">BDSM 测试</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="#home" class="nav-link active" data-i18n="home">首页</a>
+                <a href="#test" class="nav-link" data-i18n="start_test">开始测试</a>
+                <a href="#custom" class="nav-link" data-i18n="customize">自定义</a>
+                <a href="#results" class="nav-link" data-i18n="results">结果</a>
+                <!-- 语言切换 -->
+                <div class="language-switcher">
+                    <label for="languageSelect" class="sr-only" data-i18n="language_selection">选择语言</label>
+                    <select id="languageSelect" title="Select Language" aria-label="Select Language">
+                        <option value="zh-CN">简体中文</option>
+                        <option value="zh-TW">繁體中文</option>
+                        <option value="ja-JP">日本語</option>
+                        <option value="en-US">English</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主页面 -->
+    <main class="main-content">
+        <!-- 欢迎区域 -->
+        <section id="home" class="section active">
+            <div class="welcome-content">
+                <h2 data-i18n="explore_your_inner_world">探索你的内心世界</h2>
+                <div class="subtitle-divider"></div>
+                <p data-i18n="intro_description">通过<span class="scientific-method">科学的测试方法</span>，了解你的BDSM喜好倾向</p>
+                
+                <!-- 瓶子容器 -->
+                <div class="bottles-container">
+                    <!-- SM性癖瓶子 -->
+                    <div class="bottle-item" data-type="sm">
+                        <div class="bottle-label-top" data-i18n="categories.sm">SM性癖</div>
+                        <div class="bottle">
+                            <div class="bottle-liquid" data-category="sm" data-level="0"></div>
+                        </div>
+                        <div class="bottle-description" data-i18n="category_descriptions.sm">疼痛接受度</div>
+                        <div class="bottle-percentage">0%</div>
+                    </div>
+                    
+                    <!-- SP癖好瓶子 -->
+                    <div class="bottle-item" data-type="sp">
+                        <div class="bottle-label-top" data-i18n="categories.sp">SP癖好</div>
+                        <div class="bottle">
+                            <div class="bottle-liquid" data-category="sp" data-level="0"></div>
+                        </div>
+                        <div class="bottle-description" data-i18n="category_descriptions.sp">SP倾向</div>
+                        <div class="bottle-percentage">0%</div>
+                    </div>
+                    
+                    <!-- 束缚癖瓶子 -->
+                    <div class="bottle-item" data-type="bondage">
+                        <div class="bottle-label-top" data-i18n="categories.bondage">束缚癖</div>
+                        <div class="bottle">
+                            <div class="bottle-liquid" data-category="bondage" data-level="0"></div>
+                        </div>
+                        <div class="bottle-description" data-i18n="category_descriptions.bondage">束缚偏好</div>
+                        <div class="bottle-percentage">0%</div>
+                    </div>
+                    
+                    <!-- 角色扮演瓶子 -->
+                    <div class="bottle-item" data-type="roleplay">
+                        <div class="bottle-label-top" data-i18n="categories.roleplay">角色扮演</div>
+                        <div class="bottle">
+                            <div class="bottle-liquid" data-category="roleplay" data-level="0"></div>
+                        </div>
+                        <div class="bottle-description" data-i18n="category_descriptions.roleplay">角色扮演</div>
+                        <div class="bottle-percentage">0%</div>
+                    </div>
+                    
+                    <!-- 感官刺激瓶子 -->
+                    <div class="bottle-item" data-type="sensory">
+                        <div class="bottle-label-top" data-i18n="categories.sensory">感官刺激</div>
+                        <div class="bottle">
+                            <div class="bottle-liquid" data-category="sensory" data-level="0"></div>
+                        </div>
+                        <div class="bottle-description" data-i18n="category_descriptions.sensory">感官刺激</div>
+                        <div class="bottle-percentage">0%</div>
+                    </div>
+                    
+                    <!-- 心理控制瓶子 -->
+                    <div class="bottle-item" data-type="psychological">
+                        <div class="bottle-label-top" data-i18n="categories.psychological">心理控制</div>
+                        <div class="bottle">
+                            <div class="bottle-liquid" data-category="psychological" data-level="0"></div>
+                        </div>
+                        <div class="bottle-description" data-i18n="category_descriptions.psychological">心理控制</div>
+                        <div class="bottle-percentage">0%</div>
+                    </div>
+                    
+                    <!-- 恋物癖瓶子 -->
+                    <div class="bottle-item" data-type="fetish">
+                        <div class="bottle-label-top" data-i18n="categories.fetish">恋物癖</div>
+                        <div class="bottle">
+                            <div class="bottle-liquid" data-category="fetish" data-level="0"></div>
+                        </div>
+                        <div class="bottle-description" data-i18n="category_descriptions.fetish">恋物程度</div>
+                        <div class="bottle-percentage">0%</div>
+                    </div>
+                    
+                    <!-- 展示癖瓶子 -->
+                    <div class="bottle-item" data-type="exhibition">
+                        <div class="bottle-label-top" data-i18n="categories.exhibition">展示癖</div>
+                        <div class="bottle">
+                            <div class="bottle-liquid" data-category="exhibition" data-level="0"></div>
+                        </div>
+                        <div class="bottle-description" data-i18n="category_descriptions.exhibition">展示欲望</div>
+                        <div class="bottle-percentage">0%</div>
+                    </div>
+                </div>
+                
+                <div class="test-count-settings">
+                    <label for="standardQuestionCount" data-i18n="standard_question_count_label">标准测试题量</label>
+                    <div class="test-count-input">
+                        <input type="number" id="standardQuestionCount" min="40" step="1" value="40">
+                        <span data-i18n="questions_unit">题</span>
+                    </div>
+                    <p class="test-count-hint" data-i18n="standard_question_count_hint">每次随机抽取40题起步，题目越多结果越精准</p>
+                </div>
+                <div class="welcome-actions">
+                    <button class="btn btn-primary" id="startStandardTestBtn" data-i18n="start_standard_test">开始标准测试</button>
+                    <button class="btn btn-primary" id="startBottleTestBtn" data-i18n="start_bottle_test">开始瓶子测试</button>
+                    <button class="btn btn-secondary" id="createCustomTestBtn" data-i18n="create_custom_test">创建自定义测试</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 测试区域 -->
+        <section id="test" class="test-section">
+            <div class="test-container">
+                <div class="test-header">
+                    <h2 data-i18n="bdsm_test">BDSM 喜好测试</h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="currentQuestion">1</span> / <span id="totalQuestions">15</span>
+                    </div>
+                </div>
+
+                <div class="test-prestart is-hidden" id="standardTestPrestart">
+                    <div class="test-count-settings test-count-settings--compact">
+                        <label for="standardQuestionCountInTest" data-i18n="standard_question_count_label">标准测试题量</label>
+                        <div class="test-count-input">
+                            <input type="number" id="standardQuestionCountInTest" min="40" step="1" value="40">
+                            <span data-i18n="questions_unit">题</span>
+                        </div>
+                        <p class="test-count-hint" data-i18n="standard_question_count_hint">每次随机抽取40题起步，题目越多结果越精准</p>
+                    </div>
+                    <button class="btn btn-primary" id="startStandardTestConfirmBtn" data-i18n="start_standard_test">开始标准测试</button>
+                </div>
+                
+                <div class="question-container" id="questionContainer">
+                    <!-- 问题将通过JavaScript动态生成 -->
+                </div>
+                
+                <div class="test-navigation">
+                    <button class="btn btn-secondary" id="prevBtn" disabled data-i18n="previous">上一题</button>
+                    <button class="btn btn-primary" id="nextBtn" data-i18n="next">下一题</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 自定义测试区域 - 全新设计 -->
+        <section id="custom" class="custom-test-section">
+            <div class="custom-test-container">
+                <!-- 页面标题 -->
+                <div class="custom-test-header">
+                    <h2 data-i18n="create_custom_test">创建自定义测试</h2>
+                    <p class="custom-test-desc" data-i18n="custom_test_desc">设计专属问卷，让朋友或伴侣回答，了解彼此的BDSM偏好</p>
+                </div>
+
+                <!-- 主要内容区 - 左右布局 -->
+                <div class="custom-test-content">
+                    <!-- 左侧：问卷设置 -->
+                    <div class="custom-test-sidebar">
+                        <!-- 问卷基本信息 -->
+                        <div class="test-info-card">
+                            <h3 data-i18n="test_info">问卷信息</h3>
+                            <div class="form-group">
+                                <label for="testTitle" data-i18n="test_title">问卷标题</label>
+                                <input type="text" id="testTitle" placeholder="例如：我们的BDSM偏好测试" data-i18n-placeholder="test_title_placeholder" maxlength="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="testDesc" data-i18n="test_description">问卷说明</label>
+                                <textarea id="testDesc" placeholder="简单介绍一下这个测试的目的..." data-i18n-placeholder="test_desc_placeholder" rows="3" maxlength="300"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 问题列表 -->
+                        <!-- 问题列表 -->
+                        <div class="questions-card">
+                            <div class="card-header-row">
+                                <h3 data-i18n="questions_list">问题列表</h3>
+                                <span class="question-count-badge" id="questionCountBadge">0 <span data-i18n="questions">题</span></span>
+                            </div>
+                            <div class="questions-list">
+                                <div class="empty-questions" id="emptyQuestions">
+                                    <div class="empty-icon">📝</div>
+                                    <p data-i18n="no_questions_yet">还没有问题</p>
+                                    <p class="empty-hint" data-i18n="click_add_question">点击下方按钮添加问题</p>
+                                </div>
+                                <div id="questionsContainer"></div>
+                            </div>
+                            <button type="button" class="btn-add-question-block" id="btnAddQuestion">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span data-i18n="add_question">添加问题</span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <!-- 右侧：预览与操作 -->
+                    <div class="custom-test-main">
+                        <!-- 预览卡片 -->
+                        <div class="preview-card">
+                            <div class="preview-header">
+                                <h3 data-i18n="live_preview">实时预览</h3>
+                                <div class="preview-actions">
+                                <button class="btn-icon" id="previewTestBtn" title="全屏预览">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="preview-content" id="previewContent">
+                                <div class="preview-placeholder">
+                                    <div class="preview-icon">👁️</div>
+                                    <p data-i18n="add_questions_preview">添加问题后即可预览</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 分享设置 -->
+                        <div class="share-settings-card">
+                            <h3 data-i18n="share_settings">分享设置</h3>
+                            <div class="settings-row">
+                                <label for="maxResponses" data-i18n="max_responses_limit">最大回答数</label>
+                                <select id="maxResponses">
+                                    <option value="0" data-i18n="unlimited">不限</option>
+                                    <option value="10">10</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                            <div class="settings-row">
+                                <label for="expiresDays" data-i18n="expires_after">有效期</label>
+                                <select id="expiresDays">
+                                    <option value="7" data-i18n="7_days">7天</option>
+                                    <option value="30" selected data-i18n="30_days">30天</option>
+                                    <option value="90" data-i18n="90_days">90天</option>
+                                    <option value="365" data-i18n="1_year">1年</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="action-buttons">
+                            <button id="btnResetCustomTest" class="btn btn-secondary" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="1 4 1 10 7 10"/>
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                                </svg>
+                                <span data-i18n="reset">重置</span>
+                            </button>
+                            <button id="btnSaveAndShare" class="btn btn-primary btn-save" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                                    <polyline points="16 6 12 2 8 6"/>
+                                    <line x1="12" y1="2" x2="12" y2="15"/>
+                                </svg>
+                                <span data-i18n="generate_share_link">生成分享链接</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 已保存的测试 -->
+                <div class="saved-tests-section" id="savedTestsSection">
+                    <h3 data-i18n="my_tests">我的测试</h3>
+                    <div class="saved-tests-grid" id="savedTestsGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 编辑类别模态框 -->
+        <div id="editCategoryModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 data-i18n="edit_category">编辑类别</h3>
+                    <span class="close" id="closeEditCategoryModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editCategoryId">
+                    <div class="form-group">
+                        <label for="editCategoryName" data-i18n="category_name">类别名称 *</label>
+                        <input type="text" id="editCategoryName" placeholder="请输入类别名称" data-i18n-placeholder="please_input_category_name">
+                    </div>
+                    <div class="form-group">
+                        <label for="editCategoryDescription" data-i18n="category_description">类别描述 *</label>
+                        <textarea id="editCategoryDescription" placeholder="请输入类别描述" data-i18n-placeholder="please_input_category_desc"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCategoryColor" data-i18n="category_color">类别颜色</label>
+                        <input type="color" id="editCategoryColor" value="#667eea">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="deleteCategoryBtn" data-i18n="delete_category">删除类别</button>
+                    <button type="button" id="cancelEditCategoryBtn" data-i18n="cancel">取消</button>
+                    <button type="button" id="updateCategoryBtn" data-i18n="save">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 编辑子项模态框 -->
+        <div id="editSubItemModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 data-i18n="edit_subitem">编辑子项</h3>
+                    <span class="close" id="closeEditSubItemModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editSubItemId">
+                    <div class="form-group">
+                        <label for="editSubItemName" data-i18n="subitem_name">子项名称 *</label>
+                        <input type="text" id="editSubItemName" placeholder="请输入子项名称" data-i18n-placeholder="please_input_subitem_name">
+                    </div>
+                    <div class="form-group">
+                        <label for="editSubItemDescription" data-i18n="subitem_description">子项描述</label>
+                        <textarea id="editSubItemDescription" placeholder="请输入子项描述" data-i18n-placeholder="please_input_subitem_desc"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="deleteSubItemBtn" data-i18n="delete_subitem">删除子项</button>
+                    <button type="button" id="cancelEditSubItemBtn" data-i18n="cancel">取消</button>
+                    <button type="button" id="updateSubItemBtn" data-i18n="save">保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果展示区域 -->
+        <section id="results" class="results-section">
+            <div class="results-container">
+                <div class="results-report-header">
+                    <div class="results-report-title" data-i18n="personality_report">你的BDSM人格报告</div>
+                    <div class="results-report-by">
+                        <span data-i18n="report_by">By</span>
+                        <span data-i18n="report_author">Liam</span>
+                    </div>
+                    <div class="results-report-note" data-i18n="report_note">注：本测试不会收集您的任何个人信息</div>
+                </div>
+                <div class="results-bottles" id="resultsBottles">
+                    <!-- 结果瓶子将通过JavaScript动态生成 -->
+                </div>
+                
+                <div class="results-analysis" id="resultsAnalysis">
+                    <!-- 分析结果将通过JavaScript动态生成 -->
+                </div>
+                
+                <div class="results-settings">
+                    <label class="results-setting-item">
+                        <input type="checkbox" id="shareSingleBottleToggle">
+                        <span data-i18n="share_single_bottle_setting">启用单瓶子分享</span>
+                    </label>
+                </div>
+
+                <div class="contact-form hidden" id="contactForm">
+                    <h3 data-i18n="willing_to_contact">愿意留下联系方式进行交流吗？</h3>
+                    <div class="form-group">
+                        <label for="contactMethod" data-i18n="contact_method">联系方式：</label>
+                        <select id="contactMethod">
+                            <option value="" data-i18n="contact_method_placeholder">选择联系方式</option>
+                            <option value="wechat" data-i18n="wechat">微信</option>
+                            <option value="qq" data-i18n="qq">QQ</option>
+                            <option value="telegram" data-i18n="telegram">Telegram</option>
+                            <option value="email" data-i18n="email">邮箱</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactInfo" data-i18n="contact_info">联系信息：</label>
+                        <input type="text" id="contactInfo" placeholder="请输入您的联系方式" data-i18n-placeholder="contact_info_placeholder">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactNote" data-i18n="contact_note">备注（可选）：</label>
+                        <textarea id="contactNote" placeholder="可以简单介绍一下自己或想要交流的内容" data-i18n-placeholder="contact_note_placeholder"></textarea>
+                    </div>
+                    <div class="contact-actions">
+                        <button class="btn btn-primary" id="submitContactBtn" data-i18n="submit_contact">提交联系方式</button>
+                        <button class="btn btn-secondary" id="skipContactBtn" data-i18n="skip">跳过</button>
+                    </div>
+                </div>
+                
+                <div class="results-actions">
+                    <button class="btn btn-primary" id="shareResultsBtn" data-i18n="share_results">分享结果</button>
+                    <button class="btn btn-primary" id="shareResultsImageBtn" data-i18n="share_results_image">分享结果图片</button>
+                    <button class="btn btn-secondary" id="retakeTestBtn" data-i18n="retake_test">重新测试</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分享页面 -->
+        <section id="share" class="share-section">
+            <div class="share-container">
+                <div class="share-content" id="shareContent">
+                    <!-- 分享内容将通过JavaScript动态生成 -->
+                </div>
+                <div class="share-watermark">
+                    <span data-i18n="created_by">测试由</span> <span id="creatorName" data-i18n="anonymous_user">匿名用户</span> <span data-i18n="create">创建</span> | <span data-i18n="original_content">原创内容</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部联系区域 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="contact-section">
+                <h3 data-i18n="contact_us">联系我们</h3>
+                <div class="qr-codes">
+                    <div class="qr-item">
+                        <img class="qr-code" data-contact-platform="telegram" src="/assets/qr/telegram.svg" alt="Telegram QR">
+                        <span data-i18n="telegram">Telegram</span>
+                    </div>
+                    <div class="qr-item">
+                        <img class="qr-code" src="/api/tests/qrcode?text=https%3A%2F%2Fx.com%2Fliam1_cong%3Fs%3D11" alt="X QR">
+                        <span>X</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-info">
+                <p>© 2026 <span data-i18n="bdsm_test_platform">BDSM 喜好测试平台</span>. <span data-i18n="all_rights_reserved">所有权利保留.</span>------Liam原创.</p>
+                <p data-i18n="adult_content_warning">本网站内容仅供成年人使用，请理性对待测试结果。</p>
+            </div>
+        </div>
+    </footer>
+
+
+</body>
+</html>

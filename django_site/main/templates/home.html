@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ page_title }}</title>
+    <!-- 中文说明：这是首页模板，展示标题与欢迎文本 -->
+    <style>
+      body { font-family: Arial, sans-serif; padding: 24px; }
+      h1 { color: #2b59c3; }
+      .card { border: 1px solid #ddd; padding: 16px; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>{{ welcome_text }}</h1>
+    <div class="card">
+      <p>Project: <strong>Django Site</strong></p>
+      <p>Environment: <strong>Windows</strong></p>
+      <!-- 中文说明：此处用于确认 Django 启动成功并能渲染模板 -->
+    </div>
+  </body>
+</html>

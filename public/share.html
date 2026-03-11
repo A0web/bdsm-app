@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分享测试 - BDSM喜好测试 · Liam</title>
+    <meta name="description" content="由 Liam 制作的 BDSM 自定义测试分享页面">
+    <meta name="author" content="Liam">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/share.css">
+    <script src="/lib/html2canvas.min.js"></script>
+    <script src="/lib/qrcode.min.js"></script>
+    <script src="/js/utils/dom-security.js"></script>
+    <script src="/js/utils/performance-optimizer.js"></script>
+    <script src="/i18n.js"></script>
+</head>
+<body>
+    <div class="adult-warning-banner" data-i18n="adult_content_warning">🔞 18+ 成人内容警示：本网站内容仅供18岁及以上成年人使用，请理性对待测试结果。</div>
+    <!-- 水印 -->
+    <div class="watermark hidden" id="watermark"></div>
+
+    <div class="content-wrapper">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h1 data-i18n="bdsm_test">BDSM 测试</h1>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="share-container">
+                <!-- 加载中 -->
+                <div id="loadingContainer" class="loading-container">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text" data-i18n="loading">加载中...</p>
+                </div>
+
+                <!-- 错误消息 -->
+                <div id="errorMessage" class="error-message hidden">
+                    <div class="success-icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </div>
+                    <h2 id="errorTitle" data-i18n="error">错误</h2>
+                    <p id="errorText" data-i18n="error_occurred">发生错误</p>
+                </div>
+
+                <!-- 分享内容 -->
+                <div id="shareContent" class="hidden">
+                    <!-- 二维码区域 -->
+                    <div class="qr-section">
+                        <div class="qr-code-container">
+                            <div class="qr-loading" id="qrLoading" data-i18n="loading">加载中...</div>
+                            <canvas id="shareQrCanvas" class="qr-code-canvas" style="display:none;"></canvas>
+                            <img id="shareQrImg" class="qr-code-img" style="display:none;" alt="分享二维码">
+                        </div>
+                        <p class="qr-hint" data-i18n="scan_qr_code">扫描二维码参与测试</p>
+                    </div>
+
+                    <!-- 头部信息 -->
+                    <div class="share-header">
+                        <h1 id="testTitle"></h1>
+                        <p class="share-creator" id="creatorName"></p>
+                        <p class="share-description" id="testDescription"></p>
+                    </div>
+
+                    <!-- 问题列表 -->
+                    <div id="questionsContainer"></div>
+
+                    <!-- 提交按钮 -->
+                    <div class="submit-section">
+                        <button class="submit-btn" id="submitBtn" data-i18n="submit_answers">提交回答</button>
+                    </div>
+
+                    <!-- 联系方式区域 -->
+                    <div class="contact-section">
+                        <h3 data-i18n="contact_us">联系我们</h3>
+                        <div class="qr-codes">
+                            <div class="qr-item">
+                                <img class="qr-code" data-contact-platform="telegram" src="/assets/qr/telegram.svg" alt="Telegram QR">
+                                <span data-i18n="telegram">Telegram</span>
+                            </div>
+                            <div class="qr-item">
+                                <img class="qr-code" src="/api/tests/qrcode?text=https%3A%2F%2Fx.com%2Fliam1_cong%3Fs%3D11" alt="X QR">
+                                <span>X</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 联系方式表单（提交后显示） -->
+                <div id="contactFormContainer" class="contact-form-container hidden">
+                    <div class="contact-form-card">
+                        <div class="contact-form-header">
+                            <div class="contact-icon">💬</div>
+                            <h2 data-i18n="willing_to_contact">愿意留下联系方式进行交流吗？</h2>
+                            <p data-i18n="contact_prompt">与测试创建者或其他参与者交流您的想法</p>
+                        </div>
+                        <div class="contact-form-body">
+                            <div class="form-group">
+                                <label for="responderContactMethod" data-i18n="contact_method">联系方式：</label>
+                                <select id="responderContactMethod" class="form-select">
+                                    <option value="" data-i18n="select_contact_method">请选择联系方式</option>
+                                    <option value="wechat" data-i18n="wechat">微信</option>
+                                    <option value="qq" data-i18n="qq">QQ</option>
+                                    <option value="telegram" data-i18n="telegram">Telegram</option>
+                                    <option value="email" data-i18n="email">邮箱</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="responderContactInfo" data-i18n="contact_info">联系信息：</label>
+                                <input type="text" id="responderContactInfo" class="form-input" placeholder="请输入您的联系方式" data-i18n-placeholder="contact_info_placeholder">
+                            </div>
+                            <div class="form-group">
+                                <label for="responderNickname" data-i18n="nickname">昵称（选填）：</label>
+                                <input type="text" id="responderNickname" class="form-input" placeholder="您希望被如何称呼" data-i18n-placeholder="nickname_placeholder">
+                            </div>
+                            <div class="form-group">
+                                <label for="responderNote" data-i18n="note">备注（选填）：</label>
+                                <textarea id="responderNote" class="form-textarea" rows="3" placeholder="可以简单介绍一下自己或想要交流的内容" data-i18n-placeholder="contact_note_placeholder"></textarea>
+                            </div>
+                        </div>
+                        <div class="contact-form-actions">
+                            <button class="btn btn-primary" id="submitContactBtn" data-i18n="submit_contact">提交联系方式</button>
+                            <button class="btn btn-secondary" id="skipContactBtn" data-i18n="skip">跳过</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成功消息 -->
+                <div id="successMessage" class="success-message hidden">
+                    <div class="success-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <h2 data-i18n="share_success">回答提交成功！</h2>
+                    <p data-i18n="thank_you_participation">感谢您的参与，您的回答已提交给创建者。</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="share-footer">
+            <p>© 2026 <span data-i18n="bdsm_test_platform">BDSM 喜好测试平台</span>. <span data-i18n="all_rights_reserved">所有权利保留.</span>------Liam原创.</p>
+        </footer>
+    </div>
+    <script src="/js/share.js"></script>
+</body>
+</html>

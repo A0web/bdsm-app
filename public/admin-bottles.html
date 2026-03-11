@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瓶子管理 - BDSM测试系统</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin-styles.css">
+</head>
+<body>
+    <div class="adult-warning-banner">🔞 18+ 成人内容警示：本系统包含成人向测试内容，仅限18岁及以上成年人使用。</div>
+    <div class="admin-bottles">
+        <!-- 头部导航 -->
+        <header class="admin-header">
+            <div class="admin-header-content">
+                <div class="admin-nav">
+                    <a href="admin-dashboard.html" class="admin-back-btn">← 返回仪表板</a>
+                    <h1 class="admin-title">瓶子管理</h1>
+                </div>
+                <div class="admin-user-info">
+                    <span class="admin-user-name" id="adminUserName">管理员</span>
+                    <button class="admin-logout-btn" onclick="logout()">退出登录</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容 -->
+        <main class="admin-main">
+            <!-- 标签页 -->
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="categories" onclick="switchTab('categories', this)">瓶子类别</button>
+                <button class="admin-tab" data-tab="subitems" onclick="switchTab('subitems', this)">子项管理</button>
+            </div>
+
+            <div class="admin-tab-content">
+                <!-- 瓶子类别标签页 -->
+                <div class="admin-tab-panel active" id="categoriesPanel">
+                    <div class="admin-toolbar">
+                        <input type="text" class="admin-search-input" id="categorySearchInput" 
+                               placeholder="搜索瓶子类别...">
+                        <button class="admin-add-btn" type="button" id="addCategoryBtn">+ 添加类别</button>
+                    </div>
+                    
+                    <div class="admin-categories-grid" id="categoriesGrid">
+                        <div class="admin-loading">
+                            <div class="admin-loading-spinner"></div>
+                            <p>正在加载瓶子类别...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 子项管理标签页 -->
+                <div class="admin-tab-panel" id="subitemsPanel">
+                    <div class="admin-toolbar">
+                        <label for="categorySelect" class="sr-only">选择瓶子类别</label>
+                        <select class="admin-search-input admin-search-input-wide" id="categorySelect" title="选择瓶子类别">
+                            <option value="">选择瓶子类别...</option>
+                        </select>
+                        <button class="admin-add-btn" type="button" id="addSubItemBtn">+ 添加子项</button>
+                    </div>
+                    
+                    <div class="admin-sub-items-list" id="subItemsList">
+                        <div class="admin-loading">
+                            <div class="admin-loading-spinner"></div>
+                            <p>请先选择瓶子类别...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加/编辑类别模态框 -->
+    <div class="admin-modal" id="categoryModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title" id="categoryModalTitle">添加瓶子类别</h3>
+                <button class="admin-modal-close" id="closeCategoryModalBtn">&times;</button>
+            </div>
+            
+            <form id="categoryForm">
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="categoryName">类别名称 *</label>
+                    <input type="text" class="admin-form-input" id="categoryName" name="name" required 
+                           placeholder="请输入类别名称...">
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="categoryDescription">类别描述</label>
+                    <textarea class="admin-form-textarea" id="categoryDescription" name="description" 
+                              placeholder="请输入类别描述..."></textarea>
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="categoryColor">瓶子颜色</label>
+                    <div class="color-picker-wrapper">
+                        <input type="color" class="admin-color-picker" id="categoryColor" name="color" value="#667eea">
+                        <span class="color-value" id="colorValue">#667eea</span>
+                    </div>
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="button" class="admin-form-btn secondary" id="cancelCategoryBtn">取消</button>
+                    <button type="submit" class="admin-form-btn primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加/编辑子项模态框 -->
+    <div class="admin-modal" id="subItemModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title" id="subItemModalTitle">添加子项</h3>
+                <button class="admin-modal-close" id="closeSubItemModalBtn">&times;</button>
+            </div>
+            
+            <form id="subItemForm">
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="subItemCategory">所属类别 *</label>
+                    <select class="admin-form-input" id="subItemCategory" name="category_id" required>
+                        <option value="">请选择类别</option>
+                    </select>
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="subItemName">子项名称 *</label>
+                    <input type="text" class="admin-form-input" id="subItemName" name="name" required 
+                           placeholder="请输入子项名称...">
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="subItemDescription">子项描述</label>
+                    <textarea class="admin-form-textarea" id="subItemDescription" name="description" 
+                              placeholder="请输入子项描述..."></textarea>
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="button" class="admin-form-btn secondary" id="cancelSubItemBtn">取消</button>
+                    <button type="submit" class="admin-form-btn primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 切换标签页
+         * @param {string} tabId - 标签页ID
+         * @param {HTMLElement|Event} btnOrEvent - 按钮元素或事件对象
+         */
+        function switchTab(tabId, btnOrEvent) {
+            console.log('switchTab called with:', tabId, btnOrEvent);
+            
+            // 移除所有活动状态
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.remove('active'));
+            
+            // 添加当前活动状态到按钮
+            let btn = btnOrEvent;
+            if (btnOrEvent && btnOrEvent.target) {
+                btn = btnOrEvent.target;
+            }
+            if (btn && btn.classList) {
+                btn.classList.add('active');
+                console.log('Button activated:', btn);
+            } else {
+                // 如果未传入按钮，通过data-tab属性查找
+                const tabBtn = document.querySelector(`.admin-tab[data-tab="${tabId}"]`);
+                if (tabBtn) {
+                    tabBtn.classList.add('active');
+                    console.log('Button found and activated via data-tab:', tabBtn);
+                } else {
+                    console.warn('Button not found for tab:', tabId);
+                }
+            }
+            
+            // 显示对应的标签页面板
+            const panelId = tabId + 'Panel';
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.classList.add('active');
+                console.log('Panel activated:', panelId);
+            } else {
+                console.error('Panel not found:', panelId);
+            }
+        }
+
+        /**
+         * 隐藏类别模态框
+         */
+        function hideCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('show');
+        }
+
+        /**
+         * 隐藏子项模态框
+         */
+        function hideSubItemModal() {
+            document.getElementById('subItemModal').classList.remove('show');
+        }
+
+        /**
+         * 瓶子管理功能
+         */
+        class BottleManager {
+            constructor() {
+                this.token = localStorage.getItem('adminToken');
+                this.currentCategoryId = null;
+                this.currentSubItemId = null;
+                this.categories = [];
+                this.subItems = [];
+
+                this.checkAuthentication();
+                this.initializeEventListeners();
+                this.loadCategories();
+            }
+
+            async getErrorMessage(response, fallback) {
+                try {
+                    const errorData = await response.json();
+                    return errorData?.error?.message || errorData?.message || fallback;
+                } catch (error) {
+                    return fallback;
+                }
+            }
+
+            async requestDeleteConfirmation(message) {
+                if (window.loadingManager && typeof window.loadingManager.showConfirm === 'function') {
+                    return window.loadingManager.showConfirm(message);
+                }
+                return Promise.resolve(window.confirm(message));
+            }
+
+            async confirmDelete(message) {
+                if (!(await this.requestDeleteConfirmation(message))) {
+                    return false;
+                }
+                return this.requestDeleteConfirmation('请再次确认删除，删除后将无法恢复。');
+            }
+
+            /**
+             * 检查管理员身份验证
+             */
+            checkAuthentication() {
+                if (!this.token) {
+                    window.location.href = 'admin-login.html';
+                    return;
+                }
+            }
+
+            /**
+             * 初始化事件监听器
+             */
+            initializeEventListeners() {
+                // 类别搜索
+                document.getElementById('categorySearchInput').addEventListener('input', (e) => {
+                    this.filterCategories(e.target.value);
+                });
+
+                // 类别选择
+                document.getElementById('categorySelect').addEventListener('change', (e) => {
+                    if (e.target.value) {
+                        this.loadSubItems(e.target.value);
+                    } else {
+                        this.clearSubItems();
+                    }
+                });
+
+                // 表单提交
+                document.getElementById('categoryForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveCategory();
+                });
+
+                document.getElementById('subItemForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveSubItem();
+                });
+
+                // 子项列表事件委托 - 只绑定一次
+                const subItemsList = document.getElementById('subItemsList');
+                if (subItemsList) {
+                    subItemsList.addEventListener('click', (e) => {
+                        const btn = e.target.closest('.admin-action-btn');
+                        if (!btn) return;
+                        
+                        const subItemId = btn.getAttribute('data-sub-item-id');
+                        const action = btn.getAttribute('data-action');
+                        
+                        if (!subItemId || !action) return;
+                        
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        switch(action) {
+                            case 'edit-sub':
+                                this.editSubItem(subItemId);
+                                break;
+                            case 'delete-sub':
+                                this.deleteSubItem(subItemId);
+                                break;
+                        }
+                    });
+                }
+
+                // 类别卡片事件委托 - 只绑定一次
+                const categoriesGrid = document.getElementById('categoriesGrid');
+                if (categoriesGrid) {
+                    categoriesGrid.addEventListener('click', (e) => {
+                        const btn = e.target.closest('.admin-action-btn');
+                        if (!btn) return;
+                        
+                        const categoryId = btn.getAttribute('data-category-id');
+                        const action = btn.getAttribute('data-action');
+                        
+                        if (!categoryId || !action) return;
+                        
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        switch(action) {
+                            case 'edit':
+                                this.editCategory(categoryId);
+                                break;
+                            case 'manage':
+                                this.manageSubItems(categoryId);
+                                break;
+                            case 'delete':
+                                this.deleteCategory(categoryId);
+                                break;
+                        }
+                    });
+                }
+            }
+
+            /**
+             * 加载瓶子类别
+             */
+            async loadCategories() {
+                try {
+                    const response = await fetch('/api/admin/categories', {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            console.error('Token 无效或已过期，请重新登录');
+                            localStorage.removeItem('adminToken');
+                            window.location.href = 'admin-login.html';
+                            return;
+                        }
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (!result.success) {
+                        throw new Error(result.message || '获取数据失败');
+                    }
+                    
+                    const categories = result.data?.categories;
+                    this.categories = Array.isArray(categories) ? categories : [];
+                    this.renderCategories();
+                    this.updateCategorySelects();
+
+                } catch (error) {
+                    console.error('加载瓶子类别失败:', error);
+                    this.showError(`加载失败：${error.message}`);
+                }
+            }
+
+            /**
+             * 渲染瓶子类别
+             */
+            renderCategories() {
+                const grid = document.getElementById('categoriesGrid');
+                
+                if (!this.categories || this.categories.length === 0) {
+                    grid.innerHTML = `
+                        <div class="grid-span-full-center">
+                            暂无瓶子类别
+                        </div>
+                    `;
+                    return;
+                }
+
+                const categoriesHTML = this.categories.map(category => {
+                    const date = new Date(category.created_at);
+                    const dateStr = date.toLocaleDateString('zh-CN');
+                    
+                    return `
+                        <div class="admin-category-card" data-category-id="${category.id}">
+                            <div class="admin-category-header">
+                                <h3 class="admin-category-name">${category.name}</h3>
+                                <div class="admin-category-actions">
+                                    <button class="admin-action-btn edit" data-action="edit" data-category-id="${category.id}">
+                                        编辑
+                                    </button>
+                                    <button class="admin-action-btn manage" data-action="manage" data-category-id="${category.id}">
+                                        子项
+                                    </button>
+                                    <button class="admin-action-btn delete" data-action="delete" data-category-id="${category.id}">
+                                        删除
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="admin-category-description">
+                                ${category.description || '暂无描述'}
+                            </div>
+                            <div class="admin-category-stats">
+                                <span>创建时间: ${dateStr}</span>
+                                <span style="color: ${category.color || '#667eea'};" class="dynamic-color">
+                                    ${category.color || '默认颜色'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                grid.innerHTML = categoriesHTML;
+            }
+
+            /**
+             * 筛选类别
+             */
+            filterCategories(searchText) {
+                const cards = document.querySelectorAll('.admin-category-card');
+                cards.forEach(card => {
+                    const name = card.querySelector('.admin-category-name').textContent.toLowerCase();
+                    const description = card.querySelector('.admin-category-description').textContent.toLowerCase();
+                    const isVisible = name.includes(searchText.toLowerCase()) || 
+                                    description.includes(searchText.toLowerCase());
+                    card.style.display = isVisible ? 'block' : 'none';
+                });
+            }
+
+            /**
+             * 更新类别选择框
+             */
+            updateCategorySelects() {
+                const selects = [
+                    document.getElementById('categorySelect'),
+                    document.getElementById('subItemCategory')
+                ];
+
+                selects.forEach(select => {
+                    const currentValue = select.value;
+                    const options = this.categories.map(category => 
+                        `<option value="${category.id}">${category.name}</option>`
+                    ).join('');
+                    
+                    select.innerHTML = `<option value="">请选择类别</option>${options}`;
+                    if (currentValue) {
+                        select.value = currentValue;
+                    }
+                });
+            }
+
+            /**
+             * 加载子项
+             */
+            async loadSubItems(categoryId) {
+                try {
+                    const response = await fetch(`/api/admin/categories/${categoryId}/sub-items`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '加载子项失败');
+                        throw new Error(message);
+                    }
+
+                    const result = await response.json();
+                    const subItems = result.data?.subItems;
+                    this.subItems = Array.isArray(subItems) ? subItems : [];
+                    this.renderSubItems();
+
+                } catch (error) {
+                    console.error('加载子项失败:', error);
+                    this.showError('加载子项失败');
+                }
+            }
+
+            /**
+             * 渲染子项
+             */
+            renderSubItems() {
+                const container = document.getElementById('subItemsList');
+                
+                if (!this.subItems || this.subItems.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center-padding">
+                            该类别暂无子项
+                        </div>
+                    `;
+                    return;
+                }
+
+                const subItemsHTML = this.subItems.map(subItem => `
+                    <div class="admin-sub-item" data-sub-item-id="${subItem.id}">
+                        <div>
+                            <div class="admin-sub-item-name">${subItem.name}</div>
+                            <div class="admin-sub-item-description">${subItem.description || '暂无描述'}</div>
+                        </div>
+                        <div class="admin-category-actions">
+                            <button class="admin-action-btn edit" data-action="edit-sub" data-sub-item-id="${subItem.id}">
+                                编辑
+                            </button>
+                            <button class="admin-action-btn delete" data-action="delete-sub" data-sub-item-id="${subItem.id}">
+                                删除
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = subItemsHTML;
+            }
+
+            /**
+             * 清空子项列表
+             */
+            clearSubItems() {
+                document.getElementById('subItemsList').innerHTML = `
+                    <div class="admin-loading">
+                        <p>请先选择瓶子类别...</p>
+                    </div>
+                `;
+            }
+
+            /**
+             * 显示添加类别模态框
+             */
+            showAddCategoryModal() {
+                console.log('showAddCategoryModal called');
+                try {
+                    this.currentCategoryId = null;
+                    const modalTitle = document.getElementById('categoryModalTitle');
+                    const form = document.getElementById('categoryForm');
+                    const modal = document.getElementById('categoryModal');
+                    
+                    if (!modalTitle || !form || !modal) {
+                        console.error('Modal elements not found:', { modalTitle, form, modal });
+                        this.showError('模态框元素未找到');
+                        return;
+                    }
+                    
+                    modalTitle.textContent = '添加瓶子类别';
+                    form.reset();
+                    modal.classList.add('show');
+                    console.log('Category modal shown successfully');
+                } catch (error) {
+                    console.error('Error in showAddCategoryModal:', error);
+                    this.showError('显示模态框失败: ' + error.message);
+                }
+            }
+
+            /**
+             * 编辑类别
+             */
+            editCategory(categoryId) {
+                const category = this.categories.find(c => c.id === categoryId);
+                if (!category) return;
+
+                this.currentCategoryId = categoryId;
+                document.getElementById('categoryModalTitle').textContent = '编辑瓶子类别';
+                document.getElementById('categoryName').value = category.name;
+                document.getElementById('categoryDescription').value = category.description || '';
+                document.getElementById('categoryColor').value = category.color || '';
+                document.getElementById('categoryModal').classList.add('show');
+            }
+
+            /**
+             * 删除类别
+             */
+            async deleteCategory(categoryId) {
+                if (!(await this.confirmDelete('确定要删除这个瓶子类别吗？此操作将同时删除所有相关子项，且不可恢复。'))) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/admin/categories/${categoryId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '删除瓶子类别失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('瓶子类别删除成功');
+                    this.loadCategories();
+
+                } catch (error) {
+                    console.error('删除瓶子类别失败:', error);
+                    this.showError('删除瓶子类别失败');
+                }
+            }
+
+            /**
+             * 管理子项
+             */
+            manageSubItems(categoryId) {
+                document.getElementById('categorySelect').value = categoryId;
+                this.loadSubItems(categoryId);
+                switchTab('subitems', document.querySelector('.admin-tab[data-tab="subitems"]'));
+            }
+
+            /**
+             * 保存类别
+             */
+            async saveCategory() {
+                try {
+                    const formData = new FormData(document.getElementById('categoryForm'));
+                    const categoryData = {
+                        name: formData.get('name'),
+                        description: formData.get('description'),
+                        color: formData.get('color')
+                    };
+
+                    const url = this.currentCategoryId 
+                        ? `/api/admin/categories/${this.currentCategoryId}`
+                        : '/api/admin/categories';
+                    
+                    const method = this.currentCategoryId ? 'PUT' : 'POST';
+
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(categoryData)
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '保存瓶子类别失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('瓶子类别保存成功');
+                    hideCategoryModal();
+                    this.loadCategories();
+
+                } catch (error) {
+                    console.error('保存瓶子类别失败:', error);
+                    this.showError('保存瓶子类别失败');
+                }
+            }
+
+            /**
+             * 显示添加子项模态框
+             */
+            showAddSubItemModal() {
+                this.currentSubItemId = null;
+                document.getElementById('subItemModalTitle').textContent = '添加子项';
+                document.getElementById('subItemForm').reset();
+                
+                // 确保类别选择框有值
+                const categorySelect = document.getElementById('categorySelect');
+                const subItemCategory = document.getElementById('subItemCategory');
+                if (categorySelect.value) {
+                    subItemCategory.value = categorySelect.value;
+                }
+                
+                document.getElementById('subItemModal').classList.add('show');
+            }
+
+            /**
+             * 编辑子项
+             */
+            editSubItem(subItemId) {
+                const subItem = this.subItems.find(i => i.id === subItemId);
+                if (!subItem) return;
+
+                this.currentSubItemId = subItemId;
+                document.getElementById('subItemModalTitle').textContent = '编辑子项';
+                document.getElementById('subItemCategory').value = subItem.category_id;
+                document.getElementById('subItemName').value = subItem.name;
+                document.getElementById('subItemDescription').value = subItem.description || '';
+                document.getElementById('subItemModal').classList.add('show');
+            }
+
+            /**
+             * 保存子项
+             */
+            async saveSubItem() {
+                try {
+                    const formData = new FormData(document.getElementById('subItemForm'));
+                    const subItemData = {
+                        category_id: formData.get('category_id'),
+                        name: formData.get('name'),
+                        description: formData.get('description')
+                    };
+
+                    const categoryId = subItemData.category_id;
+                    if (!categoryId) {
+                        this.showError('请选择所属类别');
+                        return;
+                    }
+
+                    const url = this.currentSubItemId 
+                        ? `/api/admin/sub-items/${this.currentSubItemId}`
+                        : `/api/admin/categories/${categoryId}/sub-items`;
+                    
+                    const method = this.currentSubItemId ? 'PUT' : 'POST';
+
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            name: subItemData.name,
+                            description: subItemData.description
+                        })
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '保存子项失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('子项保存成功');
+                    hideSubItemModal();
+                    
+                    // 重新加载子项列表
+                    if (this.currentSubItemId) {
+                        // 如果是编辑，使用当前选中的类别刷新
+                        this.loadSubItems(document.getElementById('categorySelect').value);
+                    } else {
+                        // 如果是新增，切换到对应的类别并刷新
+                        document.getElementById('categorySelect').value = categoryId;
+                        this.loadSubItems(categoryId);
+                    }
+
+                } catch (error) {
+                    console.error('保存子项失败:', error);
+                    this.showError('保存子项失败');
+                }
+            }
+
+            /**
+             * 删除子项
+             */
+            async deleteSubItem(subItemId) {
+                if (!(await this.confirmDelete('确定要删除这个子项吗？此操作不可恢复。'))) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/admin/sub-items/${subItemId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (response.status === 401) {
+                        this.handleUnauthorized();
+                        return;
+                    }
+                    if (!response.ok) {
+                        const message = await this.getErrorMessage(response, '删除子项失败');
+                        throw new Error(message);
+                    }
+
+                    this.showSuccess('子项删除成功');
+                    // 刷新当前列表
+                    const currentCategoryId = document.getElementById('categorySelect').value;
+                    if (currentCategoryId) {
+                        this.loadSubItems(currentCategoryId);
+                    }
+
+                } catch (error) {
+                    console.error('删除子项失败:', error);
+                    this.showError('删除子项失败');
+                }
+            }
+
+            showSuccess(message) {
+                alert(message); // 简单实现，后期可优化为Toast
+            }
+
+            showError(message) {
+                alert(message); // 简单实现
+            }
+            
+            handleUnauthorized() {
+                localStorage.removeItem('adminToken');
+                window.location.href = 'admin-login.html';
+            }
+        }
+
+        // 初始化
+        window.bottleManager = new BottleManager();
+        window.switchTab = switchTab;
+        window.hideCategoryModal = hideCategoryModal;
+        window.hideSubItemModal = hideSubItemModal;
+        
+        // 直接绑定按钮点击事件
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOMContentLoaded fired');
+            
+            // 绑定添加类别按钮
+            const addCategoryBtn = document.getElementById('addCategoryBtn');
+            if (addCategoryBtn) {
+                console.log('Found addCategoryBtn, attaching click handler');
+                addCategoryBtn.addEventListener('click', function(e) {
+                    console.log('Add category button clicked');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if(window.bottleManager && window.bottleManager.showAddCategoryModal) {
+                        window.bottleManager.showAddCategoryModal();
+                    } else {
+                        console.error('bottleManager未初始化或方法不存在');
+                        alert('系统初始化中，请稍后重试');
+                    }
+                });
+            } else {
+                console.error('addCategoryBtn not found');
+            }
+            
+            // 绑定添加子项按钮
+            const addSubItemBtn = document.getElementById('addSubItemBtn');
+            if (addSubItemBtn) {
+                console.log('Found addSubItemBtn, attaching click handler');
+                addSubItemBtn.addEventListener('click', function(e) {
+                    console.log('Add sub-item button clicked');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if(window.bottleManager && window.bottleManager.showAddSubItemModal) {
+                        window.bottleManager.showAddSubItemModal();
+                    } else {
+                        console.error('bottleManager未初始化或方法不存在');
+                        alert('系统初始化中，请稍后重试');
+                    }
+                });
+            } else {
+                console.error('addSubItemBtn not found');
+            }
+            
+            // 绑定标签页切换按钮
+            document.querySelectorAll('.admin-tab').forEach(function(tab) {
+                tab.addEventListener('click', function(e) {
+                    const tabId = this.getAttribute('data-tab');
+                    console.log('Tab clicked:', tabId);
+                    if (tabId && window.switchTab) {
+                        window.switchTab(tabId, this);
+                    }
+                });
+            });
+            
+            // 绑定模态框关闭按钮
+            const closeCategoryModalBtn = document.getElementById('closeCategoryModalBtn');
+            if (closeCategoryModalBtn) {
+                closeCategoryModalBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    hideCategoryModal();
+                });
+            }
+            
+            const cancelCategoryBtn = document.getElementById('cancelCategoryBtn');
+            if (cancelCategoryBtn) {
+                cancelCategoryBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    hideCategoryModal();
+                });
+            }
+            
+            const closeSubItemModalBtn = document.getElementById('closeSubItemModalBtn');
+            if (closeSubItemModalBtn) {
+                closeSubItemModalBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    hideSubItemModal();
+                });
+            }
+            
+            const cancelSubItemBtn = document.getElementById('cancelSubItemBtn');
+            if (cancelSubItemBtn) {
+                cancelSubItemBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    hideSubItemModal();
+                });
+            }
+            
+            // 绑定颜色选择器
+            const categoryColor = document.getElementById('categoryColor');
+            const colorValue = document.getElementById('colorValue');
+            if (categoryColor && colorValue) {
+                categoryColor.addEventListener('input', function() {
+                    colorValue.textContent = this.value;
+                });
+            }
+            
+            // 点击模态框背景关闭
+            document.getElementById('categoryModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideCategoryModal();
+                }
+            });
+            
+            document.getElementById('subItemModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideSubItemModal();
+                }
+            });
+        });
+        
+        // 确保按钮绑定的函数可用
+        console.log('BottleManager initialized:', window.bottleManager);
+        console.log('showAddCategoryModal available:', typeof window.bottleManager.showAddCategoryModal);
+    
+    /**
+     * 退出登录
+     */
+    function confirmAdminAction(message) {
+        if (window.loadingManager && typeof window.loadingManager.showConfirm === 'function') {
+            return window.loadingManager.showConfirm(message);
+        }
+        return Promise.resolve(window.confirm(message));
+    }
+
+    async function logout() {
+        if (!(await confirmAdminAction('确定要退出登录吗？'))) {
+            return;
+        }
+        if (!(await confirmAdminAction('请再次确认退出登录。'))) {
+            return;
+        }
+        localStorage.removeItem('adminToken');
+        window.location.href = 'admin-login.html';
+    }
+    
+    /**
+     * 页面加载完成后初始化
+     */
+    document.addEventListener('DOMContentLoaded', function() {
+        // 显示管理员用户名
+        const token = localStorage.getItem('adminToken');
+        if (token) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const userNameElement = document.getElementById('adminUserName');
+                if (userNameElement && payload.username) {
+                    userNameElement.textContent = payload.username;
+                }
+            } catch (e) {
+                console.error('解析Token失败:', e);
+            }
+        }
+    });
+    </script>
+</body>
+</html>

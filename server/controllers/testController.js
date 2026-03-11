@@ -379,7 +379,7 @@ class TestController {
             throw new AppError('输入数据格式错误', 400, 'VALIDATION_ERROR', errors.array());
         }
         
-        const { method, info, note = '', testResults } = req.body;
+        const { method, info, note = '', testResults, testResultId } = req.body;
         const userIp = req.ip || req.connection.remoteAddress;
         const contactId = uuidv4();
         
@@ -389,21 +389,27 @@ class TestController {
         const encryptedInfo = encryptText(sanitizedInfo);
         const encryptedNote = encryptText(sanitizedNote);
         
-        let testResultId = null;
-        if (testResults) {
-            testResultId = uuidv4();
+        let linkedTestResultId = null;
+        if (testResultId) {
+            const existingResult = await dbConfig.get('SELECT id FROM test_results WHERE id = ?', [testResultId]);
+            if (existingResult) {
+                linkedTestResultId = testResultId;
+            }
+        }
+        if (!linkedTestResultId && testResults) {
+            linkedTestResultId = uuidv4();
             const encryptedTestResults = encryptText(JSON.stringify(testResults));
             await dbConfig.run(
                 `INSERT INTO test_results (id, user_ip, results, test_type) 
                  VALUES (?, ?, ?, ?)`,
-                [testResultId, userIp, encryptedTestResults, 'standard']
+                [linkedTestResultId, userIp, encryptedTestResults, 'standard']
             );
         }
         
         await dbConfig.run(
             `INSERT INTO contacts (id, test_result_id, contact_method, contact_info, contact_note, user_ip) 
              VALUES (?, ?, ?, ?, ?, ?)`,
-            [contactId, testResultId, method, encryptedInfo, encryptedNote, userIp]
+            [contactId, linkedTestResultId, method, encryptedInfo, encryptedNote, userIp]
         );
         
         apiResponse.successResponse(res, {

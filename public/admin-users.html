@@ -525,6 +525,11 @@
                                    title="开始日期">
                             <input type="date" class="admin-filter-select" id="contactsDateTo" 
                                    title="结束日期">
+                            <select class="admin-filter-select" id="contactsStatusFilter">
+                                <option value="all">全部状态</option>
+                                <option value="with_result">已关联结果</option>
+                                <option value="without_result">仅联系方式</option>
+                            </select>
                         </div>
                         <button class="admin-mini-btn" type="button" data-action="contact-batch-delete">批量删除</button>
                         <button class="admin-export-btn" type="button" data-action="export" data-export-type="contacts">导出数据</button>
@@ -542,6 +547,7 @@
                                 </th>
                                 <th>用户ID</th>
                                 <th>联系方式</th>
+                                <th>状态</th>
                                 <th>提交时间</th>
                                 <th>IP地址</th>
                                 <th>操作</th>
@@ -549,7 +555,7 @@
                         </thead>
                         <tbody id="contactsTableBody">
                             <tr>
-                                <td colspan="6">
+                                <td colspan="7">
                                     <div class="admin-loading">
                                         <div class="admin-loading-spinner"></div>
                                         <p>正在加载联系方式...</p>
@@ -1010,6 +1016,11 @@
                 document.getElementById('categoryFilter').addEventListener('change', () => {
                     this.currentPage.subItemRatings = 1;
                     this.loadSubItemRatings();
+                });
+
+                document.getElementById('contactsStatusFilter').addEventListener('change', () => {
+                    this.currentPage.contacts = 1;
+                    this.loadContacts();
                 });
 
                 document.addEventListener('click', (event) => {
@@ -1748,6 +1759,7 @@
                     const searchText = document.getElementById('contactsSearch').value;
                     const dateFrom = document.getElementById('contactsDateFrom').value;
                     const dateTo = document.getElementById('contactsDateTo').value;
+                    const status = document.getElementById('contactsStatusFilter').value;
 
                     const params = new URLSearchParams({
                         page: this.currentPage.contacts,
@@ -1757,6 +1769,7 @@
                     if (searchText) params.append('search', searchText);
                     if (dateFrom) params.append('dateFrom', dateFrom);
                     if (dateTo) params.append('dateTo', dateTo);
+                    if (status && status !== 'all') params.append('status', status);
 
                     const response = await fetch(`/api/admin/contacts?${params}`, {
                         headers: {
@@ -1801,7 +1814,7 @@
                 if (!contacts || contacts.length === 0) {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="6" class="text-center-padding">
+                            <td colspan="7" class="text-center-padding">
                                 暂无联系方式数据
                             </td>
                         </tr>
@@ -1819,6 +1832,9 @@
                     const fullUserId = contact.user_id || '';
                     const userId = this.getReadableId(fullUserId);
                     const safeContactInfo = this.escapeHtml(contact.contact_info || '-');
+                    const status = contact.status || 'without_result';
+                    const statusText = status === 'with_result' ? '已关联结果' : '仅联系方式';
+                    const statusClass = status === 'with_result' ? 'approved' : 'pending';
                     
                     return `
                         <tr>
@@ -1835,6 +1851,7 @@
                                     ${safeContactInfo}
                                 </div>
                             </td>
+                            <td><span class="audit-status-badge ${statusClass}">${statusText}</span></td>
                             <td>${dateStr}</td>
                             <td>${this.escapeHtml(contact.ip_address || '未知')}</td>
                             <td>

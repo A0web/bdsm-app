@@ -44,12 +44,18 @@ const AppState = {
     currentTestType: 'standard', // 'standard', 'custom', 'bottle', 'category'
     currentCategory: null, // 专项测试时的类别
     subItemRatings: {}, // 每类瓶子的子项涂色百分比
+    lastPersistedResultId: null,
     standardQuestionSet: [],
     lastAutoAdvanceAt: 0,
     uiSettings: {
         shareSingleBottleEnabled: true
     }
 };
+
+function clearSavedResultReference() {
+    AppState.lastPersistedResultId = null;
+    localStorage.removeItem('lastTestResultId');
+}
 
 async function resolveFirstAvailableContactQr(candidates) {
     for (const candidate of candidates) {
@@ -118,6 +124,69 @@ let BottleTypes = {};
 // BottleSubItems will be loaded from backend
 let BottleSubItems = {};
 
+function formatSubItemKeyFallback(key) {
+    if (!key) {
+        return '';
+    }
+    return String(key)
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function getLocalizedSubItemLabel(subItem) {
+    const normalized = (subItem && typeof subItem === 'object')
+        ? subItem
+        : { key: String(subItem || '') };
+    const key = String(normalized.key || '').trim();
+    const explicitLabel = String(normalized.label || normalized.name || '').trim();
+    if (explicitLabel) {
+        return explicitLabel;
+    }
+    if (key && typeof i18n !== 'undefined' && typeof i18n.tSubItem === 'function') {
+        const translated = i18n.tSubItem(key);
+        if (translated && translated !== key) {
+            return translated;
+        }
+    }
+    return formatSubItemKeyFallback(key) || key;
+}
+
+function normalizeSubItemsForCategory(categoryKey, rawSubItems) {
+    if (!Array.isArray(rawSubItems) || rawSubItems.length === 0) {
+        return [];
+    }
+    return rawSubItems.map((item) => {
+        if (item && typeof item === 'object') {
+            const keyCandidate = item.key || item.subitem_key || item.id || item.name || '';
+            const key = String(keyCandidate).trim();
+            const label = getLocalizedSubItemLabel({ key, label: item.label, name: item.name });
+            return {
+                ...item,
+                key,
+                label
+            };
+        }
+        const key = String(item || '').trim();
+        return {
+            key,
+            label: getLocalizedSubItemLabel({ key })
+        };
+    }).filter((item) => item.key);
+}
+
+function normalizeAllBottleSubItems(rawBottleSubItems) {
+    if (!rawBottleSubItems || typeof rawBottleSubItems !== 'object') {
+        return {};
+    }
+    const normalized = {};
+    Object.keys(rawBottleSubItems).forEach((categoryKey) => {
+        normalized[categoryKey] = normalizeSubItemsForCategory(categoryKey, rawBottleSubItems[categoryKey]);
+    });
+    return normalized;
+}
+
 
 // 语言切换函数
 async function loadBackendConfig() {
@@ -133,7 +202,7 @@ async function loadBackendConfig() {
         if ((result.success === true || result.code === 200) && result.data) {
             StandardQuestions = result.data.questions || [];
             BottleTypes = result.data.bottleTypes || {};
-            BottleSubItems = result.data.bottleSubItems || {};
+            BottleSubItems = normalizeAllBottleSubItems(result.data.bottleSubItems || {});
 
             updateStandardQuestionCountInputs(false);
             
@@ -355,16 +424,29 @@ function loadSavedData() {
         if (savedData) {
             const data = JSON.parse(savedData);
             
-            // 加载测试结果
-            if (data.testResults) {
-                AppState.testResults = data.testResults;
-                updateBottleDisplay();
-            }
-            
             // 加载子项涂色数据
             if (data.subItemRatings) {
                 AppState.subItemRatings = data.subItemRatings;
             }
+
+            // 加载测试结果
+            if (data.testResults) {
+                AppState.testResults = data.testResults;
+            }
+
+            const hasSubItemRatings = Object.values(AppState.subItemRatings || {}).some(categoryRatings =>
+                categoryRatings && Object.keys(categoryRatings).length > 0
+            );
+            if (hasSubItemRatings) {
+                AppState.currentTestType = 'bottle';
+                const bottleResult = calculateBottleScientificResults(AppState.testResults);
+                AppState.testResults = bottleResult.results;
+                AppState.testMetrics = {
+                    ...(AppState.testMetrics || {}),
+                    ...bottleResult.metrics
+                };
+            }
+            updateBottleDisplay();
             
             // 加载自定义测试
             if (data.customTests) {
@@ -722,8 +804,15 @@ function setupEventListeners() {
 
     const handleMouseUp = function(e) {
         if (isDragging) {
+            const activeCategory = currentSubItem ? currentSubItem.getAttribute('data-category') : null;
             isDragging = false;
             currentSubItem = null;
+            if (activeCategory) {
+                refreshBottleResults({
+                    persist: false,
+                    refreshAnalysis: AppState.currentSection === 'results'
+                });
+            }
         }
     };
 
@@ -765,8 +854,15 @@ function setupEventListeners() {
 
     const handleTouchEnd = function(e) {
         if (isDragging) {
+            const activeCategory = currentSubItem ? currentSubItem.getAttribute('data-category') : null;
             isDragging = false;
             currentSubItem = null;
+            if (activeCategory) {
+                refreshBottleResults({
+                    persist: false,
+                    refreshAnalysis: AppState.currentSection === 'results'
+                });
+            }
         }
     };
 
@@ -902,15 +998,19 @@ async function showBottleDetails(bottleType) {
     const interpretation = bottleInfo.interpretations[interpretationLevel];
     
     // 获取该类别的子项列表 - 支持自定义瓶子类别
-    let subItems = BottleSubItems[bottleType] || [];
+    let subItems = normalizeSubItemsForCategory(bottleType, BottleSubItems[bottleType] || []);
     
     // 如果是自定义瓶子类别，从后端获取子项
     if (!BottleSubItems[bottleType]) {
         try {
             const response = await fetch(`/api/admin/categories/${bottleType}/sub-items`);
             if (response.ok) {
-                const data = await response.json();
-                subItems = data.subitems || [];
+                const responseData = await response.json().catch(() => ({}));
+                const payload = responseData?.data || responseData || {};
+                subItems = normalizeSubItemsForCategory(
+                    bottleType,
+                    payload.subItems || payload.subitems || []
+                );
             }
         } catch (error) {
             console.error('获取自定义瓶子子项失败:', error);
@@ -933,7 +1033,7 @@ async function showBottleDetails(bottleType) {
                     <div class="mini-bottle">
                         <div class="mini-bottle-liquid" style="height: ${rating}%; background: ${bottleInfo.color};"></div>
                     </div>
-                    <div class="sub-item-label" data-i18n="subItems.${subItem.key}">${subItem.label}</div>
+                    <div class="sub-item-label" data-i18n="subItems.${subItem.key}">${getLocalizedSubItemLabel(subItem)}</div>
                     <div class="sub-item-percentage">${rating}%</div>
                 </div>
             `;
@@ -1138,6 +1238,7 @@ function startStandardTest() {
     }
     AppState.currentQuestion = 0;
     AppState.testAnswers = {};
+    clearSavedResultReference();
     AppState.isTestInProgress = true;
     AppState.currentTestType = 'standard';
     AppState.currentCategory = null;
@@ -1167,6 +1268,7 @@ function startTest(category = null) {
     }
     AppState.currentQuestion = 0;
     AppState.testAnswers = {};
+    clearSavedResultReference();
     AppState.isTestInProgress = true;
     AppState.currentTestType = 'category';
     AppState.currentCategory = category;
@@ -1184,12 +1286,88 @@ function buildStandardQuestionSet() {
         return [];
     }
     const desired = getDesiredStandardQuestionCount(total);
-    const pool = StandardQuestions.slice();
-    for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
+    if (desired >= total) {
+        const fullSet = StandardQuestions.slice();
+        for (let i = fullSet.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [fullSet[i], fullSet[j]] = [fullSet[j], fullSet[i]];
+        }
+        return fullSet;
     }
-    return pool.slice(0, desired);
+
+    const groupedQuestions = {};
+    StandardQuestions.forEach((question) => {
+        const category = question?.category || 'uncategorized';
+        if (!groupedQuestions[category]) {
+            groupedQuestions[category] = [];
+        }
+        groupedQuestions[category].push(question);
+    });
+
+    const categories = Object.keys(groupedQuestions);
+    const allocationMeta = categories.map((category) => {
+        const poolSize = groupedQuestions[category].length;
+        const exact = desired * (poolSize / total);
+        const base = Math.min(poolSize, Math.floor(exact));
+        return {
+            category,
+            poolSize,
+            exact,
+            base,
+            assigned: base
+        };
+    });
+
+    let assignedTotal = allocationMeta.reduce((sum, item) => sum + item.assigned, 0);
+    let remaining = desired - assignedTotal;
+    if (remaining > 0) {
+        const byFraction = allocationMeta
+            .slice()
+            .sort((a, b) => {
+                const fracDiff = (b.exact - b.base) - (a.exact - a.base);
+                if (Math.abs(fracDiff) > 1e-9) {
+                    return fracDiff;
+                }
+                return b.poolSize - a.poolSize;
+            });
+        for (let i = 0; i < byFraction.length && remaining > 0; i += 1) {
+            if (byFraction[i].assigned < byFraction[i].poolSize) {
+                byFraction[i].assigned += 1;
+                remaining -= 1;
+            }
+        }
+    }
+
+    if (remaining > 0) {
+        const bySpare = allocationMeta
+            .slice()
+            .sort((a, b) => (b.poolSize - b.assigned) - (a.poolSize - a.assigned));
+        for (let i = 0; i < bySpare.length && remaining > 0; i += 1) {
+            const spare = bySpare[i].poolSize - bySpare[i].assigned;
+            if (spare <= 0) {
+                continue;
+            }
+            const take = Math.min(spare, remaining);
+            bySpare[i].assigned += take;
+            remaining -= take;
+        }
+    }
+
+    const selected = [];
+    allocationMeta.forEach((meta) => {
+        const pool = groupedQuestions[meta.category].slice();
+        for (let i = pool.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        selected.push(...pool.slice(0, meta.assigned));
+    });
+
+    for (let i = selected.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [selected[i], selected[j]] = [selected[j], selected[i]];
+    }
+    return selected.slice(0, desired);
 }
 
 function getDesiredStandardQuestionCount(total) {
@@ -1725,6 +1903,9 @@ function calculateBottleScientificResults(baseResults = {}) {
             return;
         }
         const ratedCount = ratedValues.length;
+        if (ratedCount === 0) {
+            return;
+        }
         const coverage = totalCount > 0 ? ratedCount / totalCount : 0;
         const neutralPaddingCount = Math.max(0, totalCount - ratedCount);
         const scoringValues = neutralPaddingCount > 0
@@ -1915,32 +2096,37 @@ function getShareImageLabels() {
  * @param {string} xText - X文案
  * @returns {string}
  */
-function buildShareImageHtml(bottlesHtml, analysisHtml, titleText, scanText, telegramText, xText) {
+function buildShareImageHtml(bottlesHtml, analysisHtml, titleText, scanText, telegramText, xText, options = {}) {
+    const isMobile = !!options.isMobile;
+    const outerPadding = isMobile ? 16 : 24;
+    const sectionPadding = isMobile ? 16 : 24;
+    const titleFontSize = isMobile ? 24 : 28;
+    const cardTitleFontSize = isMobile ? 16 : 18;
     const labels = getShareImageLabels();
     return `
-        <div style="background: #0b1020; border-radius: 0; padding: 24px; color: #e2e8f0;">
-            <div style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 16px; padding: 24px; color: #ffffff; text-align: center; box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.4), 0 4px 8px -2px rgba(0, 0, 0, 0.2);">
-                <div style="font-size: 28px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 4px;">${titleText}</div>
+        <div style="background: #0b1020; border-radius: 0; padding: ${outerPadding}px; color: #e2e8f0;">
+            <div style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 16px; padding: ${sectionPadding}px; color: #ffffff; text-align: center; box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.4), 0 4px 8px -2px rgba(0, 0, 0, 0.2);">
+                <div style="font-size: ${titleFontSize}px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 4px;">${titleText}</div>
                 <div style="font-size: 13px; opacity: 0.9; font-weight: 500;">${new Date().toLocaleString()}</div>
             </div>
             
-            <div style="margin-top: 24px; background: #111827; border-radius: 16px; box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.35), 0 3px 6px -2px rgba(0, 0, 0, 0.2); padding: 24px; border: 1px solid #334155;">
-                <div style="font-size: 18px; font-weight: 700; color: #e2e8f0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+            <div style="margin-top: 24px; background: #111827; border-radius: 16px; box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.35), 0 3px 6px -2px rgba(0, 0, 0, 0.2); padding: ${sectionPadding}px; border: 1px solid #334155;">
+                <div style="font-size: ${cardTitleFontSize}px; font-weight: 700; color: #e2e8f0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                     <span style="display: block; width: 4px; height: 20px; background: #60a5fa; border-radius: 2px;"></span>
                     ${labels.distributionTitle}
                 </div>
-                <div class="results-share-bottles-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px;">${bottlesHtml}</div>
+                <div class="results-share-bottles-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(${isMobile ? 140 : 120}px, 1fr)); gap: ${isMobile ? 10 : 12}px;">${bottlesHtml}</div>
             </div>
 
-            <div style="margin-top: 24px; background: #111827; border-radius: 16px; box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.35), 0 3px 6px -2px rgba(0, 0, 0, 0.2); padding: 24px; border: 1px solid #334155;">
-                <div style="font-size: 18px; font-weight: 700; color: #e2e8f0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+            <div style="margin-top: 24px; background: #111827; border-radius: 16px; box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.35), 0 3px 6px -2px rgba(0, 0, 0, 0.2); padding: ${sectionPadding}px; border: 1px solid #334155;">
+                <div style="font-size: ${cardTitleFontSize}px; font-weight: 700; color: #e2e8f0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                     <span style="display: block; width: 4px; height: 20px; background: #60a5fa; border-radius: 2px;"></span>
                     ${labels.top3Title}
                 </div>
                 <div id="shareAnalysisContainer" style="color:#e2e8f0;">${analysisHtml}</div>
             </div>
 
-            <div style="margin-top: 24px; background: #111827; border-radius: 16px; border: 1px solid #334155; padding: 24px;">
+            <div style="margin-top: 24px; background: #111827; border-radius: 16px; border: 1px solid #334155; padding: ${sectionPadding}px;">
                 <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 16px;">
                     <div style="font-size: 16px; font-weight: 700; color: #e2e8f0;">${labels.qrTitle}</div>
                     <div style="font-size: 12px; color: #94a3b8;">${scanText}</div>
@@ -1960,6 +2146,82 @@ function buildShareImageHtml(bottlesHtml, analysisHtml, titleText, scanText, tel
     `;
 }
 
+function getShareImageRenderConfig() {
+    const isMobile = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+    return {
+        isMobile,
+        width: isMobile ? 720 : 1080,
+        scale: isMobile ? 1.6 : 2
+    };
+}
+
+async function triggerImageDownload(canvas, filename) {
+    if (!canvas) {
+        return;
+    }
+    const renderConfig = getShareImageRenderConfig();
+    const isMobile = renderConfig.isMobile;
+    const blob = await new Promise((resolve) => {
+        if (!canvas.toBlob) {
+            resolve(null);
+            return;
+        }
+        canvas.toBlob((targetBlob) => resolve(targetBlob), 'image/png');
+    });
+
+    if (blob && isMobile && typeof navigator !== 'undefined' && navigator.share) {
+        try {
+            const file = typeof File !== 'undefined' ? new File([blob], filename, { type: 'image/png' }) : null;
+            if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: filename
+                });
+                return;
+            }
+        } catch (error) {
+            console.warn('移动端系统分享失败，回退到浏览器方式:', error);
+        }
+    }
+
+    if (blob) {
+        const blobUrl = URL.createObjectURL(blob);
+        if (isMobile) {
+            const mobilePreview = window.open(blobUrl, '_blank');
+            if (!mobilePreview) {
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+            return;
+        }
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+        return;
+    }
+
+    const dataUrl = canvas.toDataURL('image/png');
+    if (isMobile) {
+        window.open(dataUrl, '_blank');
+        return;
+    }
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
 /**
  * Export results as image 导出测试结果为图片
  * - Captures current results (bottles + analysis) into a single PNG
@@ -1972,6 +2234,7 @@ async function exportResultsImage() {
             const bottlesHtml = document.getElementById('resultsBottles')?.innerHTML || '';
             const analysisHtml = (document.getElementById('resultsAnalysis')?.innerHTML || '')
                 .replace(/id="mainTraitRadar"/g, 'id="shareTraitRadar"');
+            const renderConfig = getShareImageRenderConfig();
             
             // 获取翻译文本
             const titleText = typeof i18n !== 'undefined' ? i18n.t('test_results') : 'BDSM 测试结果';
@@ -1987,7 +2250,7 @@ async function exportResultsImage() {
             wrapper.style.background = 'transparent';
             wrapper.style.color = '#111827';
             wrapper.style.fontFamily = 'Noto Sans SC, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
-            wrapper.style.width = '1080px';
+            wrapper.style.width = `${renderConfig.width}px`;
             wrapper.style.padding = '0';
             wrapper.style.boxSizing = 'border-box';
             wrapper.innerHTML = buildShareImageHtml(
@@ -1996,20 +2259,19 @@ async function exportResultsImage() {
                 titleText,
                 scanText,
                 telegramText,
-                xText
+                xText,
+                { isMobile: renderConfig.isMobile }
             );
             document.body.appendChild(wrapper);
             styleShareImageBottles(wrapper);
             const mainTraitValues = getMainTraitValues(AppState.testResults);
             renderRadarChart('shareTraitRadar', mainTraitValues);
-            const canvas = await html2canvas(wrapper, {backgroundColor:'#0b1020', scale: 2, useCORS: true});
-            const dataUrl = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.href = dataUrl;
-            link.download = `BDSM-Results-${Date.now()}.png`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const canvas = await html2canvas(wrapper, {
+                backgroundColor: '#0b1020',
+                scale: renderConfig.scale,
+                useCORS: true
+            });
+            await triggerImageDownload(canvas, `BDSM-Results-${Date.now()}.png`);
             document.body.removeChild(wrapper);
             return;
         }
@@ -2416,13 +2678,7 @@ async function exportResultsImageCanvas() {
     }
     
     // 下载
-    const dataUrl = canvas.toDataURL('image/png');
-    const link = document.createElement('a');
-    link.href = dataUrl;
-    link.download = `BDSM-Results-${Date.now()}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    await triggerImageDownload(canvas, `BDSM-Results-${Date.now()}.png`);
 }
 
 /**
@@ -3149,9 +3405,52 @@ function renderRadarChart(canvasId, values) {
 function saveResults() {
     try {
         localStorage.setItem('lastTestResults', JSON.stringify(AppState.testResults));
+        void persistResultsToBackend();
         console.log('测试结果已保存');
     } catch (error) {
         console.error('保存测试结果失败:', error);
+    }
+}
+
+async function persistResultsToBackend() {
+    if (!AppState.testResults || Object.keys(AppState.testResults).length === 0) {
+        return null;
+    }
+    if (AppState.lastPersistedResultId) {
+        return AppState.lastPersistedResultId;
+    }
+
+    try {
+        const response = await fetch('/api/tests/results', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                results: AppState.testResults,
+                testType: AppState.currentTestType || 'standard'
+            })
+        });
+
+        const responseData = await response.json().catch(() => ({}));
+        if (!response.ok || responseData.success === false) {
+            throw new Error(
+                responseData.message ||
+                responseData.error?.message ||
+                responseData.error?.error?.message ||
+                i18n.t('save_test_failed')
+            );
+        }
+
+        const resultId = responseData.data?.resultId || responseData.resultId || null;
+        if (resultId) {
+            AppState.lastPersistedResultId = resultId;
+            localStorage.setItem('lastTestResultId', resultId);
+        }
+        return resultId;
+    } catch (error) {
+        console.error('提交测试结果失败:', error);
+        return null;
     }
 }
 
@@ -3168,11 +3467,13 @@ async function submitContact() {
         return;
     }
     
+    const persistedResultId = AppState.lastPersistedResultId || await persistResultsToBackend();
     const contactData = {
         method: contactMethod,
         info: contactInfo,
         note: contactNote,
-        testResults: AppState.testResults,
+        testResultId: persistedResultId || null,
+        testResults: persistedResultId ? undefined : AppState.testResults,
         timestamp: new Date().toISOString()
     };
     
@@ -3299,23 +3600,16 @@ function generateSharePage(shareData, shareUrl) {
             if (subItemKeys.length > 0) {
                 hasSubItems = true;
                 // Get all defined sub-items for this type to map names correctly
-                const definedSubItems = BottleSubItems[type] || [];
+                const definedSubItems = normalizeSubItemsForCategory(type, BottleSubItems[type] || []);
                 const subItemMap = {};
-                definedSubItems.forEach(item => subItemMap[item.key] = item.name);
+                definedSubItems.forEach((item) => {
+                    subItemMap[item.key] = getLocalizedSubItemLabel(item);
+                });
                 
                 subItemsHTML = '<div class="single-share-subitems hidden">';
                 subItemKeys.forEach(key => {
                     const val = subItems[key];
-                    // Try to get translation if available, otherwise fallback to name from config, then key
-                    let name = subItemMap[key] || key;
-                    if (typeof i18n !== 'undefined') {
-                        // Try to find translation key for subitem
-                        // Assuming i18n structure: subItems.key (flat structure in i18n.js)
-                        const i18nKey = `subItems.${key}`;
-                        if (i18n.t(i18nKey) !== i18nKey) {
-                            name = i18n.t(i18nKey);
-                        }
-                    }
+                    let name = subItemMap[key] || getLocalizedSubItemLabel({ key });
                     
                     subItemsHTML += `
                         <div class="single-share-subitem">
@@ -3403,64 +3697,40 @@ function getMainTraitValues(results) {
         exhibition: normalize(source.exhibition)
     };
 
-    const blendedValues = [
-        normalize(categoryValues.psychological * 0.55 + categoryValues.roleplay * 0.45),
-        normalize(categoryValues.sp * 0.7 + categoryValues.bondage * 0.3),
-        normalize(categoryValues.roleplay * 0.6 + categoryValues.sensory * 0.25 + categoryValues.exhibition * 0.15),
-        normalize(categoryValues.psychological * 0.6 + categoryValues.sm * 0.25 + categoryValues.fetish * 0.15),
-        normalize(categoryValues.sm * 0.7 + categoryValues.bondage * 0.2 + categoryValues.fetish * 0.1)
-    ];
-
-    const hasAnyCategoryScore = Object.values(categoryValues).some(value => value > 0);
-    if (!hasAnyCategoryScore) {
-        return blendedValues;
-    }
-
-    const contributionMap = {
-        psychological: [0.3, 0, 0.1, 0.75, 0.2],
-        roleplay: [0.4, 0, 0.7, 0.2, 0],
-        sp: [0.1, 0.85, 0.25, 0, 0],
-        sm: [0, 0.1, 0.05, 0.25, 0.85],
-        bondage: [0.1, 0.45, 0.15, 0.05, 0.55],
-        sensory: [0.2, 0.15, 0.35, 0.1, 0.2],
-        fetish: [0.1, 0.1, 0.2, 0.35, 0.35],
-        exhibition: [0.15, 0, 0.45, 0.3, 0.1]
+    const traitWeights = {
+        switch: { psychological: 0.34, roleplay: 0.28, sensory: 0.16, bondage: 0.1, exhibition: 0.07, fetish: 0.05 },
+        m: { sp: 0.46, bondage: 0.28, sm: 0.14, sensory: 0.12 },
+        sub: { roleplay: 0.35, sensory: 0.25, exhibition: 0.2, psychological: 0.12, fetish: 0.08 },
+        dom: { psychological: 0.38, roleplay: 0.24, sm: 0.16, fetish: 0.12, exhibition: 0.1 },
+        s: { sm: 0.46, bondage: 0.22, fetish: 0.17, sensory: 0.08, psychological: 0.07 }
     };
 
-    const fallbackTotals = [0, 0, 0, 0, 0];
-    const fallbackWeights = [0, 0, 0, 0, 0];
-    Object.entries(categoryValues).forEach(([category, value]) => {
-        if (value <= 0 || !contributionMap[category]) {
-            return;
-        }
-        contributionMap[category].forEach((weight, index) => {
-            if (weight <= 0) {
+    const traitOrder = ['switch', 'm', 'sub', 'dom', 's'];
+    const rawTraitValues = traitOrder.map((traitKey) => {
+        const weights = traitWeights[traitKey];
+        let total = 0;
+        let totalWeight = 0;
+        Object.entries(weights).forEach(([category, weight]) => {
+            const value = categoryValues[category];
+            if (!Number.isFinite(value)) {
                 return;
             }
-            fallbackTotals[index] += value * weight;
-            fallbackWeights[index] += weight;
+            total += value * weight;
+            totalWeight += weight;
         });
-    });
-
-    const fallbackValues = fallbackTotals.map((total, index) => {
-        if (fallbackWeights[index] <= 0) {
+        if (totalWeight <= 0) {
             return 0;
         }
-        return normalize(total / fallbackWeights[index]);
+        return total / totalWeight;
     });
 
-    let resultValues = blendedValues.map((value, index) => value > 0 ? value : fallbackValues[index]);
-    if (Math.max(...resultValues) === 0) {
-        resultValues = fallbackValues;
-    }
+    const answeredCount = Object.values(categoryValues).filter((value) => value > 0).length;
+    const confidence = answeredCount / Math.max(1, Object.keys(categoryValues).length);
+    const blendedWithNeutral = rawTraitValues.map((value) => (value * confidence) + (50 * (1 - confidence)));
+    const mean = blendedWithNeutral.reduce((sum, value) => sum + value, 0) / blendedWithNeutral.length;
+    const contrasted = blendedWithNeutral.map((value) => mean + ((value - mean) * 1.15));
 
-    const peak = Math.max(...resultValues);
-    if (peak > 0 && peak < 18) {
-        const factor = 18 / peak;
-        resultValues = resultValues.map(value => normalize(value * factor));
-    }
-
-    return resultValues;
+    return contrasted.map(normalize);
 }
 
 /**
@@ -3551,6 +3821,7 @@ function fallbackCopy(text) {
 function retakeTest() {
     AppState.testAnswers = {};
     AppState.testResults = {};
+    clearSavedResultReference();
     
     // 重置所有瓶子为0%
     Object.keys(BottleTypes).forEach(cat => {
@@ -4098,6 +4369,7 @@ function startCustomTestExecution(id) {
 
     AppState.currentQuestion = 0;
     AppState.testAnswers = {};
+    clearSavedResultReference();
     AppState.isTestInProgress = true;
     AppState.currentTestType = 'custom_execution';
     AppState.activeCustomTest = test; // 保存当前正在进行的自定义测试对象
@@ -4264,6 +4536,29 @@ function updateMiniBottleLiquid(event, subItemElement) {
     }
 }
 
+function refreshBottleResults(options = {}) {
+    const persist = Boolean(options.persist);
+    const refreshAnalysis = Boolean(options.refreshAnalysis);
+    AppState.currentTestType = 'bottle';
+    const bottleResult = calculateBottleScientificResults(AppState.testResults);
+    AppState.testResults = bottleResult.results;
+    AppState.testMetrics = {
+        ...(AppState.testMetrics || {}),
+        ...bottleResult.metrics
+    };
+    if (persist) {
+        const savedData = JSON.parse(localStorage.getItem('bdsmTestData') || '{}');
+        savedData.subItemRatings = AppState.subItemRatings;
+        savedData.testResults = AppState.testResults;
+        localStorage.setItem('bdsmTestData', JSON.stringify(savedData));
+    }
+    updateBottleDisplay();
+    if (refreshAnalysis) {
+        displayResultsAnalysis();
+    }
+    return bottleResult;
+}
+
 /**
  * 保存子项涂色数据到 localStorage
  * @param {string} category - 瓶子类别
@@ -4287,16 +4582,10 @@ function saveSubItemRatings(category) {
         
         // 延迟显示成功消息，让用户看到保存过程
         setTimeout(() => {
-            // 如果当前是瓶子测试，计算类别分数并显示结果
-            if (AppState.currentTestType === 'bottle') {
-                const bottleResult = calculateBottleScientificResults(AppState.testResults);
-                AppState.testResults = bottleResult.results;
-                AppState.testMetrics = {
-                    ...(AppState.testMetrics || {}),
-                    ...bottleResult.metrics
-                };
-                showResults();
-            }
+            refreshBottleResults({
+                persist: true,
+                refreshAnalysis: true
+            });
             
             showNotification(i18n.t('save_coloring_success'), 'success');
         }, 300);
@@ -4322,6 +4611,7 @@ function resetSubItemRatings(category) {
     } else {
         AppState.subItemRatings[category] = {};
     }
+    AppState.testResults[category] = 0;
     
     // 重置界面显示（修正选择器为当前元素自身带data-category）
     const subItems = document.querySelectorAll(`.sub-item[data-category="${category}"]`);
@@ -4339,17 +4629,10 @@ function resetSubItemRatings(category) {
         savedData.subItemRatings = AppState.subItemRatings;
         localStorage.setItem('bdsmTestData', JSON.stringify(savedData));
         
-        // 若当前为瓶子测试，重新计算分数并刷新结果显示
-        if (AppState.currentTestType === 'bottle') {
-            const bottleResult = calculateBottleScientificResults(AppState.testResults);
-            AppState.testResults = bottleResult.results;
-            AppState.testMetrics = {
-                ...(AppState.testMetrics || {}),
-                ...bottleResult.metrics
-            };
-            updateBottleDisplay();
-            displayResultsAnalysis();
-        }
+        refreshBottleResults({
+            persist: true,
+            refreshAnalysis: true
+        });
         
         showNotification(i18n.t('reset_coloring_success'), 'success');
     } catch (error) {

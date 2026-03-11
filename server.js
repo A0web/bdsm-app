@@ -76,6 +76,33 @@ const isProduction = process.env.NODE_ENV === 'production';
 app.use(morgan(isProduction ? 'combined' : 'dev'));
 
 // CORS配置
+const normalizeOrigin = (origin) => {
+    const trimmedOrigin = (origin || '').trim().replace(/\/+$/, '');
+    if (!trimmedOrigin) {
+        return '';
+    }
+    if (/^https?:\/\//i.test(trimmedOrigin)) {
+        try {
+            const parsedUrl = new URL(trimmedOrigin);
+            return `${parsedUrl.protocol}//${parsedUrl.hostname}${parsedUrl.port ? `:${parsedUrl.port}` : ''}`.toLowerCase();
+        } catch (error) {
+            return trimmedOrigin.toLowerCase();
+        }
+    }
+    return trimmedOrigin.toLowerCase();
+};
+
+const expandOrigin = (origin) => {
+    const normalizedOrigin = normalizeOrigin(origin);
+    if (!normalizedOrigin) {
+        return [];
+    }
+    if (/^https?:\/\//.test(normalizedOrigin)) {
+        return [normalizedOrigin];
+    }
+    return [`https://${normalizedOrigin}`, `http://${normalizedOrigin}`];
+};
+
 const configuredOrigins = (process.env.CORS_ORIGIN || '')
     .split(',')
     .map((origin) => origin.trim())
@@ -84,12 +111,22 @@ const allowedOrigins = configuredOrigins.length > 0
     ? configuredOrigins
     : (
         isProduction
-            ? ['https://yourdomain.com']
+            ? ['mykink.vip', 'www.mykink.vip']
             : ['http://localhost:3000', 'http://127.0.0.1:3000', `http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]
     );
+const allowedOriginSet = new Set(
+    allowedOrigins
+        .flatMap((origin) => expandOrigin(origin))
+        .map((origin) => normalizeOrigin(origin))
+        .filter(Boolean)
+);
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin) {
+            return callback(null, true);
+        }
+        const normalizedRequestOrigin = normalizeOrigin(origin);
+        if (allowedOriginSet.has(normalizedRequestOrigin)) {
             return callback(null, true);
         }
         return callback(new Error('CORS origin not allowed'));

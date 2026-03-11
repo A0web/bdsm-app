@@ -237,8 +237,8 @@ const i18n = {
                 'hand_spanking': '手打', 'paddle': '板子', 'cane': '藤条', 'whip': '鞭子', 'crop': '马鞭', 'flogger': '散鞭', 'ruler': '戒尺', 'leather_belt': '皮带', 'slipper': '拖鞋', 'hairbrush': '发梳', 'wooden_spoon': '木勺', 'shoe': '鞋底', 'flyswatter': '苍蝇拍', 'hanger': '衣架', 'corner_time': '罚站', 'position_otk': '膝上式', 'position_bent_over': '趴伏式', 'public_sp': '公开SP', 'judicial': '司法', 'roleplay_sp': '角色扮演',
                 'master_slave': '主人/奴隶', 'teacher_student': '老师/学生', 'doctor_patient': '医生/病人', 'police_criminal': '警察/罪犯', 'parent_child': '父女/母子', 'boss_employee': '上司/下属', 'dom_sub': 'Dom/Sub', 'daddy_little': 'Daddy/Little', 'owner_pet': '饲主/宠物', 'trainer_trainee': '调教/被调教', 'captor_captive': '绑匪/人质', 'royalty_servant': '皇室/仆人', 'priest_sinner': '神父/罪人', 'vampire_victim': '吸血鬼/受害者', 'alien_human': '外星人/人类', 'demon_angel': '恶魔/天使', 'pirate_captive': '海盗/俘虏', 'knight_princess': '骑士/公主',
                 'ice': '冰块', 'wax': '滴蜡', 'feather': '羽毛', 'electric': '电击', 'heat': '热刺激', 'vibration': '震动', 'pinwheel': '滚轮针', 'brush': '刷子', 'silk': '丝绸', 'fur': '皮毛', 'metal': '金属', 'glass': '玻璃', 'oil': '精油', 'menthol': '薄荷', 'capsaicin': '辣椒', 'sound': '声音', 'scent': '气味', 'texture': '触感',
-                'humiliation': '羞辱', 'mind_control': '洗脑', 'degradation': '贬低', 'training': '训练', 'obedience': '服从', 'punishment': '惩罚', 'reward': '奖励', 'rules': '规则', 'protocol': '礼仪', 'ritual': '仪式', 'worship': '崇拜', 'denial': '剥夺', 'edging': '边缘控制', 'orgasm_control': '高潮控制', 'chastity': '贞操', 'blackmail': '勒索',
-                'feet': '足控', 'underwear': '内衣', 'stockings': '丝袜', 'leather': '皮革', 'latex': '乳胶', 'shoes': '鞋子', 'boots': '靴子', 'gloves': '手套', 'corset': '束腰', 'mask': '面具', 'helmet': '头盔', 'rubber': '橡胶', 'pvc': 'PVC', 'satin': '缎面', 'lace': '蕾丝', 'denim': '牛仔',
+                'humiliation': '羞辱', 'mind_control': '洗脑', 'degradation': '贬低', 'training': '训练', 'obedience': '服从', 'punishment': '惩罚', 'reward': '奖励', 'rules': '规则', 'protocol': '礼仪', 'ritual': '仪式', 'worship': '崇拜', 'denial': '剥夺', 'edging': '边缘控制', 'orgasm_control': '高潮控制', 'chastity': '贞操', 'blackmail': '勒索', 'verbal_abuse': '言语辱骂',
+                'feet': '足控', 'underwear': '内衣', 'stockings': '丝袜', 'leather': '皮革', 'latex': '乳胶', 'shoes': '鞋子', 'boots': '靴子', 'gloves': '手套', 'corset': '束腰', 'mask': '面具', 'helmet': '头盔', 'rubber': '橡胶', 'pvc': 'PVC', 'satin': '缎面', 'lace': '蕾丝', 'denim': '牛仔', 'uniform': '制服',
                 'public': '公共场所', 'voyeur': '偷窥', 'exposure': '露出', 'webcam': '网聊', 'photography': '摄影', 'streaming': '直播', 'outdoor': '户外', 'window': '窗边', 'balcony': '阳台', 'car': '车震', 'beach': '海滩', 'forest': '树林', 'club': '俱乐部', 'party': '派对', 'mirror': '镜子', 'video_call': '视频通话', 'social_media': '社交媒体', 'anonymous': '匿名'
             },
             interpretations: {
@@ -2258,6 +2258,73 @@ const i18n = {
         lang[context][key] = value;
     },
 
+    deepCloneTranslationValue(value) {
+        if (Array.isArray(value)) {
+            return value.map((item) => this.deepCloneTranslationValue(item));
+        }
+        if (value && typeof value === 'object') {
+            const cloned = {};
+            Object.keys(value).forEach((key) => {
+                cloned[key] = this.deepCloneTranslationValue(value[key]);
+            });
+            return cloned;
+        }
+        return value;
+    },
+
+    syncMissingTranslations(baseNode, targetNode) {
+        if (!baseNode || typeof baseNode !== 'object' || !targetNode || typeof targetNode !== 'object') {
+            return 0;
+        }
+
+        let filledCount = 0;
+        Object.keys(baseNode).forEach((key) => {
+            const baseValue = baseNode[key];
+            const hasKey = Object.prototype.hasOwnProperty.call(targetNode, key);
+
+            if (!hasKey || targetNode[key] === undefined || targetNode[key] === null) {
+                targetNode[key] = this.deepCloneTranslationValue(baseValue);
+                filledCount += 1;
+                return;
+            }
+
+            if (baseValue && typeof baseValue === 'object' && !Array.isArray(baseValue)) {
+                if (!targetNode[key] || typeof targetNode[key] !== 'object' || Array.isArray(targetNode[key])) {
+                    targetNode[key] = {};
+                    filledCount += 1;
+                }
+                filledCount += this.syncMissingTranslations(baseValue, targetNode[key]);
+            }
+        });
+
+        return filledCount;
+    },
+
+    ensureLanguageCompleteness(langCode, baseLangCode = 'zh-CN') {
+        if (!langCode || langCode === baseLangCode) {
+            return 0;
+        }
+
+        const baseLanguage = this.translations[baseLangCode];
+        if (!baseLanguage || typeof baseLanguage !== 'object') {
+            return 0;
+        }
+
+        if (!this.translations[langCode] || typeof this.translations[langCode] !== 'object') {
+            this.translations[langCode] = {};
+        }
+
+        return this.syncMissingTranslations(baseLanguage, this.translations[langCode]);
+    },
+
+    syncAllLanguagesFromBase(baseLangCode = 'zh-CN') {
+        let totalFilled = 0;
+        this.languages.forEach((language) => {
+            totalFilled += this.ensureLanguageCompleteness(language.code, baseLangCode);
+        });
+        return totalFilled;
+    },
+
     configureQualityMode() {
         if (this.isAdminPage()) {
             this.qualityMode = 'off';
@@ -2489,13 +2556,6 @@ const i18n = {
     // 设置当前语言
     setLanguage(langCode) {
         console.log('i18n.setLanguage called with:', langCode);
-
-        if (this.isAdminPage()) {
-            this.currentLanguage = 'zh-CN';
-            localStorage.setItem('bdsm_test_language', 'zh-CN');
-            document.documentElement.lang = 'zh-CN';
-            return langCode === 'zh-CN';
-        }
         
         if (this.translations[langCode]) {
             this.currentLanguage = langCode;
@@ -2566,11 +2626,6 @@ const i18n = {
     // 应用语言到DOM
     applyLanguage() {
         console.log('Applying language:', this.currentLanguage);
-        if (this.isAdminPage()) {
-            this.currentLanguage = 'zh-CN';
-            document.documentElement.lang = 'zh-CN';
-            return;
-        }
 
         const currentTranslations = this.translations[this.currentLanguage];
         if (!currentTranslations) return;
@@ -2671,13 +2726,7 @@ const i18n = {
     // 初始化语言
     init() {
         this.configureQualityMode();
-
-        if (this.isAdminPage()) {
-            this.currentLanguage = 'zh-CN';
-            localStorage.setItem('bdsm_test_language', 'zh-CN');
-            document.documentElement.lang = 'zh-CN';
-            return;
-        }
+        this.syncAllLanguagesFromBase('zh-CN');
 
         // 保存页面加载时的原始文本，作为基准
         this.saveOriginalTexts();

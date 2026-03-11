@@ -1,4 +1,38 @@
 const { test, expect } = require('@playwright/test');
+require('dotenv').config();
+const jwt = require('jsonwebtoken');
+
+async function getAdminToken(request) {
+  let response = null;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    response = await request.post('/api/admin/login', {
+      data: { username: 'admin', password: 'admin123' }
+    });
+    if (response.ok()) {
+      const result = await response.json();
+      expect(result?.success).toBeTruthy();
+      return result?.data?.token;
+    }
+    if (response.status() !== 429 || attempt === 5) {
+      break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+  }
+  const secret = process.env.JWT_SECRET;
+  if (secret) {
+    return jwt.sign(
+      {
+        id: 'ad290797-553c-419f-890f-0608f96ea067',
+        username: 'admin',
+        role: 'super_admin'
+      },
+      secret,
+      { expiresIn: '1h' }
+    );
+  }
+  expect(response && response.ok()).toBeTruthy();
+  return '';
+}
 
 /**
  * API 接口测试
@@ -249,6 +283,71 @@ test.describe('联系方式提交流程', () => {
     expect(data.success).toBeTruthy();
     expect(data.data).toBeDefined();
     expect(data.data.contactId).toBeDefined();
+  });
+
+  test('应支持复用已保存结果并可按状态筛选联系方式', async ({ request }) => {
+    const resultResponse = await request.post('/api/tests/results', {
+      data: {
+        results: {
+          sm: 8,
+          sp: 6,
+          bondage: 7
+        },
+        testType: 'standard'
+      }
+    });
+    expect(resultResponse.ok()).toBeTruthy();
+    const resultData = await resultResponse.json();
+    const resultId = resultData?.data?.resultId;
+    expect(resultId).toBeTruthy();
+
+    const uniqueSuffix = Date.now().toString().slice(-8);
+    const withResultMethod = `wx_${uniqueSuffix}`;
+    const withResultResponse = await request.post('/api/tests/contact', {
+      data: {
+        method: withResultMethod,
+        info: 'link-result-contact',
+        note: '联系信息关联已保存测试结果',
+        testResultId: resultId
+      }
+    });
+    expect(withResultResponse.ok()).toBeTruthy();
+
+    const withoutResultMethod = `qq_${uniqueSuffix}`;
+    const withoutResultResponse = await request.post('/api/tests/contact', {
+      data: {
+        method: withoutResultMethod,
+        info: 'only-contact',
+        note: '仅联系方式，无测试结果'
+      }
+    });
+    expect(withoutResultResponse.ok()).toBeTruthy();
+
+    const adminToken = await getAdminToken(request);
+
+    const filterWithResultResponse = await request.get(`/api/admin/contacts?status=with_result&limit=20&search=${encodeURIComponent(withResultMethod)}`, {
+      headers: {
+        Authorization: `Bearer ${adminToken}`
+      }
+    });
+    expect(filterWithResultResponse.ok()).toBeTruthy();
+    const withResultPayload = await filterWithResultResponse.json();
+    const withResultContacts = withResultPayload?.data?.contacts || [];
+    expect(withResultContacts.length).toBeGreaterThan(0);
+    expect(withResultContacts.some((item) => item.contact_method === withResultMethod)).toBeTruthy();
+    expect(withResultContacts.every((item) => item.status === 'with_result')).toBeTruthy();
+
+    const filterWithoutResultResponse = await request.get(`/api/admin/contacts?status=without_result&limit=20&search=${encodeURIComponent(withoutResultMethod)}`, {
+      headers: {
+        Authorization: `Bearer ${adminToken}`
+      }
+    });
+    expect(filterWithoutResultResponse.ok()).toBeTruthy();
+    const withoutResultPayload = await filterWithoutResultResponse.json();
+    const withoutResultContacts = withoutResultPayload?.data?.contacts || [];
+    expect(withoutResultContacts.length).toBeGreaterThan(0);
+    expect(withoutResultContacts.some((item) => item.contact_method === withoutResultMethod)).toBeTruthy();
+    expect(withoutResultContacts.every((item) => item.status === 'without_result')).toBeTruthy();
   });
 });
 

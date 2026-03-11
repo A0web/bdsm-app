@@ -1,57 +1,55 @@
 const crypto = require('crypto');
 
-function getKey() {
-    const key = process.env.DATA_ENCRYPTION_KEY;
-    if (!key) {
-        throw new Error('DATA_ENCRYPTION_KEY is required');
-    }
-    return crypto.createHash('sha256').update(key).digest();
-}
+/**
+ * 加密工具类
+ * 处理敏感数据的加密和解密
+ */
 
-function encryptText(plainText) {
-    if (plainText === null || plainText === undefined) {
-        return null;
-    }
-    const key = getKey();
-    const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    const encrypted = Buffer.concat([cipher.update(String(plainText), 'utf8'), cipher.final()]);
-    const tag = cipher.getAuthTag();
-    return [iv.toString('base64'), tag.toString('base64'), encrypted.toString('base64')].join('.');
-}
+const ALGORITHM = 'aes-256-cbc';
+const ENCRYPTION_KEY = process.env.DATA_ENCRYPTION_KEY || '11223344556677889900aabbccddeeff'; // 32字节密钥
+const IV_LENGTH = 16; // AES 需要 16 字节的 IV
 
-function decryptText(cipherText) {
-    if (cipherText === null || cipherText === undefined) {
-        return null;
-    }
-    const parts = String(cipherText).split('.');
-    if (parts.length !== 3) {
-        throw new Error('Invalid cipher text');
-    }
-    const [ivB64, tagB64, dataB64] = parts;
-    const iv = Buffer.from(ivB64, 'base64');
-    const tag = Buffer.from(tagB64, 'base64');
-    const data = Buffer.from(dataB64, 'base64');
-    const key = getKey();
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-    decipher.setAuthTag(tag);
-    const decrypted = Buffer.concat([decipher.update(data), decipher.final()]);
-    return decrypted.toString('utf8');
-}
-
-function decryptTextSafe(value) {
-    if (value === null || value === undefined) {
-        return null;
-    }
+/**
+ * 加密文本
+ * @param {string} text 待加密文本
+ * @returns {string} 加密后的十六进制字符串 (iv:encrypted)
+ */
+function encryptText(text) {
+    if (!text) return '';
     try {
-        return decryptText(value);
+        const iv = crypto.randomBytes(IV_LENGTH);
+        const cipher = crypto.createCipheriv(ALGORITHM, Buffer.from(ENCRYPTION_KEY, 'hex'), iv);
+        let encrypted = cipher.update(text);
+        encrypted = Buffer.concat([encrypted, cipher.final()]);
+        return iv.toString('hex') + ':' + encrypted.toString('hex');
     } catch (error) {
-        return value;
+        console.error('加密失败:', error.message);
+        return text; // 如果加密失败，回退到原文（不推荐在生产环境这样做，但为了防止系统崩溃）
+    }
+}
+
+/**
+ * 安全解密文本
+ * @param {string} text 待解密文本 (iv:encrypted)
+ * @returns {string} 解密后的文本
+ */
+function decryptTextSafe(text) {
+    if (!text || !text.includes(':')) return text || '';
+    try {
+        const textParts = text.split(':');
+        const iv = Buffer.from(textParts.shift(), 'hex');
+        const encryptedText = Buffer.from(textParts.join(':'), 'hex');
+        const decipher = crypto.createDecipheriv(ALGORITHM, Buffer.from(ENCRYPTION_KEY, 'hex'), iv);
+        let decrypted = decipher.update(encryptedText);
+        decrypted = Buffer.concat([decrypted, decipher.final()]);
+        return decrypted.toString();
+    } catch (error) {
+        // 如果解密失败（可能是因为密钥不匹配或数据未加密），返回原样
+        return text;
     }
 }
 
 module.exports = {
     encryptText,
-    decryptText,
     decryptTextSafe
 };

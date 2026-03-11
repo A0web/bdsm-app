@@ -576,7 +576,7 @@ class AdminController {
     });
 
     getTestResults = asyncHandler(async (req, res) => {
-        const { page = 1, limit = 20, search = '', dateFrom, dateTo } = req.query;
+        const { page = 1, limit = 20, search = '', dateFrom, dateTo, status = 'all' } = req.query;
         const offset = (page - 1) * limit;
 
         let whereClause = 'WHERE 1=1';
@@ -593,6 +593,13 @@ class AdminController {
         if (dateTo) {
             whereClause += ' AND datetime(created_at) <= datetime(?)';
             params.push(`${dateTo} 23:59:59`);
+        }
+        if (status === 'with_result') {
+            whereClause += ' AND test_result_id IS NOT NULL AND test_result_id <> ?';
+            params.push('');
+        } else if (status === 'without_result') {
+            whereClause += ' AND (test_result_id IS NULL OR test_result_id = ?)';
+            params.push('');
         }
 
         const totalRow = await dbConfig.get(`SELECT COUNT(*) as count FROM test_results ${whereClause}`, params);
@@ -672,7 +679,7 @@ class AdminController {
         const totalCount = totalRow.count;
 
         const rows = await dbConfig.query(
-            `SELECT id, contact_method, contact_info, contact_note, user_ip, created_at 
+            `SELECT id, test_result_id, contact_method, contact_info, contact_note, user_ip, created_at 
              FROM contacts ${whereClause} 
              ORDER BY created_at DESC LIMIT ? OFFSET ?`,
             [...params, parseInt(limit), parseInt(offset)]
@@ -684,6 +691,7 @@ class AdminController {
             contact_method: row.contact_method,
             contact_info: decryptTextSafe(row.contact_info),
             contact_note: decryptTextSafe(row.contact_note),
+            status: row.test_result_id ? 'with_result' : 'without_result',
             ip_address: row.user_ip,
             created_at: row.created_at
         }));

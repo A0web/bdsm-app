@@ -98,6 +98,233 @@ test.describe('用户测试流程', () => {
     // 检查是否有结果页面或确认信息
     await expect(page.locator('#results')).toBeVisible();
   });
+
+  test('瓶子涂色保存后应更新对应倾向指数', async ({ page }) => {
+    const startBottleTestBtn = page.locator('#startBottleTestBtn');
+    await expect(startBottleTestBtn).toBeVisible();
+    await startBottleTestBtn.click();
+    await page.waitForSelector('.bottle-modal', { state: 'visible', timeout: 10000 });
+    await page.locator('button[data-action="start-bottle-test"]').first().click();
+    await page.waitForSelector('.bottle-modal', { state: 'detached', timeout: 10000 });
+
+    const smBottle = page.locator('.bottles-container .bottle-item[data-type="sm"]').first();
+    await expect(smBottle).toBeVisible();
+    await smBottle.click();
+    await page.waitForSelector('.bottle-modal', { state: 'visible', timeout: 10000 });
+
+    const miniBottle = page.locator('.bottle-modal .sub-item[data-category="sm"] .mini-bottle').first();
+    await expect(miniBottle).toBeVisible();
+    const miniBottleBox = await miniBottle.boundingBox();
+    expect(miniBottleBox).not.toBeNull();
+    await miniBottle.click({
+      position: {
+        x: miniBottleBox.width / 2,
+        y: 2
+      }
+    });
+    await page.waitForFunction(() => {
+      const percentage = document.querySelector('.bottle-modal .sub-item[data-category="sm"] .sub-item-percentage');
+      const value = parseInt((percentage?.textContent || '0').replace('%', ''), 10);
+      return Number.isFinite(value) && value > 0;
+    });
+
+    await page.evaluate(() => {
+      const saveButton = document.querySelector('button[data-action="save-sub-ratings"][data-category="sm"]');
+      if (saveButton) {
+        saveButton.click();
+      }
+    });
+
+    await page.waitForFunction(() => {
+      const target = document.querySelector('.bottles-container .bottle-item[data-type="sm"] .bottle-percentage');
+      if (!target) {
+        return false;
+      }
+      const value = parseInt((target.textContent || '0').replace('%', ''), 10);
+      return Number.isFinite(value) && value > 0;
+    });
+
+    const percentageText = await page.locator('.bottles-container .bottle-item[data-type="sm"] .bottle-percentage').first().textContent();
+    const percentageValue = parseInt((percentageText || '0').replace('%', ''), 10);
+    expect(percentageValue).toBeGreaterThan(0);
+  });
+
+  test('所有默认瓶子涂色后应更新倾向指数', async ({ page }) => {
+    test.setTimeout(120000);
+    const startBottleTestBtn = page.locator('#startBottleTestBtn');
+    await expect(startBottleTestBtn).toBeVisible();
+    await startBottleTestBtn.click();
+    await page.waitForSelector('.bottle-modal', { state: 'visible', timeout: 10000 });
+    await page.locator('button[data-action="start-bottle-test"]').first().click();
+    await page.waitForSelector('.bottle-modal', { state: 'detached', timeout: 10000 });
+
+    const categories = ['sm', 'sp', 'bondage', 'roleplay', 'sensory', 'psychological', 'fetish', 'exhibition'];
+    for (const category of categories) {
+      const bottle = page.locator(`.bottles-container .bottle-item[data-type="${category}"]`).first();
+      await expect(bottle).toBeVisible();
+      await bottle.click();
+      await page.waitForSelector('.bottle-modal', { state: 'visible', timeout: 10000 });
+
+      const miniBottle = page.locator(`.bottle-modal .sub-item[data-category="${category}"] .mini-bottle`).first();
+      await expect(miniBottle).toBeVisible();
+      const miniBottleBox = await miniBottle.boundingBox();
+      expect(miniBottleBox).not.toBeNull();
+      await miniBottle.click({
+        position: {
+          x: miniBottleBox.width / 2,
+          y: 2
+        }
+      });
+
+      await page.waitForFunction((targetCategory) => {
+        const percentage = document.querySelector(`.bottle-modal .sub-item[data-category="${targetCategory}"] .sub-item-percentage`);
+        const value = parseInt((percentage?.textContent || '0').replace('%', ''), 10);
+        return Number.isFinite(value) && value > 0;
+      }, category);
+
+      await page.waitForFunction((targetCategory) => {
+        const target = document.querySelector(`.bottles-container .bottle-item[data-type="${targetCategory}"] .bottle-percentage`);
+        if (!target) {
+          return false;
+        }
+        const value = parseInt((target.textContent || '0').replace('%', ''), 10);
+        return Number.isFinite(value) && value > 0;
+      }, category);
+
+      const percentageText = await page.locator(`.bottles-container .bottle-item[data-type="${category}"] .bottle-percentage`).first().textContent();
+      const percentageValue = parseInt((percentageText || '0').replace('%', ''), 10);
+      expect(percentageValue).toBeGreaterThan(0);
+
+      await page.locator('.bottle-modal [data-action="close-modal"]').first().click();
+      await page.waitForSelector('.bottle-modal', { state: 'detached', timeout: 10000 });
+    }
+  });
+
+  test('新增自定义瓶子类别后应可涂色并联动更新指数', async ({ page }) => {
+    test.setTimeout(120000);
+    const seed = Date.now();
+    const customCategories = [
+      {
+        key: `custom_alpha_${seed}`,
+        name: `自定义A_${seed}`,
+        description: '自定义类别A描述',
+        color: '#14b8a6',
+        subKey: `custom_alpha_sub_${seed}`,
+        subName: `自定义A子项_${seed}`
+      },
+      {
+        key: `custom_beta_${seed}`,
+        name: `自定义B_${seed}`,
+        description: '自定义类别B描述',
+        color: '#f43f5e',
+        subKey: `custom_beta_sub_${seed}`,
+        subName: `自定义B子项_${seed}`
+      }
+    ];
+
+    await page.evaluate(async (categories) => {
+      const customBottleTypes = JSON.parse(localStorage.getItem('customBottleTypes') || '{}');
+      const customBottleSubItems = JSON.parse(localStorage.getItem('customBottleSubItems') || '{}');
+      categories.forEach((item) => {
+        customBottleTypes[item.key] = {
+          name: item.name,
+          description: item.description,
+          color: item.color,
+          explanation: item.description,
+          interpretations: {
+            low: `你对${item.name}的兴趣较低`,
+            medium: `你对${item.name}有适度的兴趣`,
+            high: `你对${item.name}有很高的兴趣`
+          }
+        };
+        customBottleSubItems[item.key] = [
+          {
+            key: item.subKey,
+            name: item.subName,
+            label: item.subName,
+            description: item.subName
+          }
+        ];
+      });
+      localStorage.setItem('customBottleTypes', JSON.stringify(customBottleTypes));
+      localStorage.setItem('customBottleSubItems', JSON.stringify(customBottleSubItems));
+
+      if (typeof window.loadAllBottleTypes === 'function') {
+        await window.loadAllBottleTypes();
+      }
+      if (typeof window.updateBottleDisplay === 'function') {
+        await window.updateBottleDisplay();
+      }
+    }, customCategories);
+
+    for (const category of customCategories) {
+      const bottle = page.locator(`.bottles-container .bottle-item[data-type="${category.key}"]`).first();
+      await expect(bottle).toBeVisible();
+      await bottle.click();
+      await page.waitForSelector('.bottle-modal', { state: 'visible', timeout: 10000 });
+
+      const miniBottle = page.locator(`.bottle-modal .sub-item[data-category="${category.key}"] .mini-bottle`).first();
+      await expect(miniBottle).toBeVisible();
+      await page.evaluate((targetCategory) => {
+        const subItemElement = document.querySelector(`.bottle-modal .sub-item[data-category="${targetCategory}"]`);
+        const miniBottleElement = subItemElement?.querySelector('.mini-bottle');
+        if (!subItemElement || !miniBottleElement || typeof window.updateMiniBottleLiquid !== 'function') {
+          throw new Error(`无法找到自定义类别 ${targetCategory} 的迷你瓶子`);
+        }
+        const rect = miniBottleElement.getBoundingClientRect();
+        window.updateMiniBottleLiquid({ clientY: rect.top + 2 }, subItemElement);
+        if (typeof window.refreshBottleResults === 'function') {
+          window.refreshBottleResults({ persist: false, refreshAnalysis: false });
+        }
+      }, category.key);
+
+      await page.waitForFunction((targetCategory) => {
+        const percentage = document.querySelector(`.bottle-modal .sub-item[data-category="${targetCategory}"] .sub-item-percentage`);
+        const value = parseInt((percentage?.textContent || '0').replace('%', ''), 10);
+        return Number.isFinite(value) && value > 0;
+      }, category.key);
+
+      await page.evaluate((targetCategory) => {
+        if (typeof window.saveSubItemRatings !== 'function') {
+          throw new Error('saveSubItemRatings 不可用');
+        }
+        window.saveSubItemRatings(targetCategory);
+      }, category.key);
+
+      await page.waitForFunction((targetCategory) => {
+        const target = document.querySelector(`.bottles-container .bottle-item[data-type="${targetCategory}"] .bottle-percentage`);
+        if (!target) {
+          return false;
+        }
+        const value = parseInt((target.textContent || '0').replace('%', ''), 10);
+        return Number.isFinite(value) && value > 0;
+      }, category.key);
+
+      await page.evaluate(() => {
+        const modals = Array.from(document.querySelectorAll('.bottle-modal'));
+        modals.forEach((modal) => {
+          modal.classList.remove('show');
+          if (modal.parentNode) {
+            modal.parentNode.removeChild(modal);
+          }
+        });
+      });
+      await page.waitForFunction(() => document.querySelectorAll('.bottle-modal').length === 0);
+    }
+
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    for (const category of customCategories) {
+      await page.waitForFunction((targetCategory) => {
+        const target = document.querySelector(`.bottles-container .bottle-item[data-type="${targetCategory}"] .bottle-percentage`);
+        if (!target) {
+          return false;
+        }
+        const value = parseInt((target.textContent || '0').replace('%', ''), 10);
+        return Number.isFinite(value) && value > 0;
+      }, category.key);
+    }
+  });
 });
 
 test.describe('多语言切换', () => {

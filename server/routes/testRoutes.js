@@ -42,6 +42,7 @@ router.post('/contact', strictLimiter, [
     body('method').isString().isLength({ min: 1, max: 50 }).withMessage('联系方式类型无效'),
     body('info').isString().isLength({ min: 1, max: 200 }).withMessage('联系信息无效'),
     body('note').optional().isString().isLength({ max: 500 }).withMessage('备注信息过长'),
+    body('testResultId').optional().isString().isLength({ min: 1, max: 100 }).withMessage('测试结果ID无效'),
     body('testResults').optional().isObject().withMessage('测试结果格式错误')
 ], testController.submitContact);
 
